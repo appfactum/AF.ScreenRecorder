@@ -18,7 +18,7 @@
     <Description>AF.DVR – screen recorder and video editor</Description>
     <Company>Heiko Mueller, Softwareentwicklung</Company>
     <Copyright>© Heiko Mueller $([System.DateTime]::Now.Year)</Copyright>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
 
     <!-- Allows "dotnet build" on non-Windows CI machines -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>

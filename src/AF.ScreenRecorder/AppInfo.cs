@@ -16,5 +16,5 @@ public static class AppInfo
     public const string DataFolderName = "AF.ScreenRecorder";
 
     public static string Version =>
-        typeof(AppInfo).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.1.0";
+        typeof(AppInfo).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.2.0";
 }
