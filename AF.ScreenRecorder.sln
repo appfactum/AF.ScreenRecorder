@@ -1,7 +1,6 @@
-
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.14.0.0
+# Visual Studio Version 18
+VisualStudioVersion = 18.11.12315.225 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AF.ScreenRecorder", "src\AF.ScreenRecorder\AF.ScreenRecorder.csproj", "{6F3C2B1A-8D4E-4F7A-9C11-2E5B7D0A4C31}"
 EndProject
@@ -11,6 +10,15 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Setup", "Setup", "{3E7B1C55
 		tools\Get-FFmpeg.ps1 = tools\Get-FFmpeg.ps1
 		tools\make_assets.py = tools\make_assets.py
 		README.md = README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{83EC41C5-6BED-40C9-A277-9AA2EB442E2A}"
+	ProjectSection(SolutionItems) = preProject
+		docs\01_Projektdokumentation.pdf = docs\01_Projektdokumentation.pdf
+		docs\02_README.pdf = docs\02_README.pdf
+		docs\03_Installer-Skript.pdf = docs\03_Installer-Skript.pdf
+		docs\screenshot1.png = docs\screenshot1.png
+		docs\screenshot2.png = docs\screenshot2.png
 	EndProjectSection
 EndProject
 Global
@@ -26,5 +34,8 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A031F4E7-E7A1-4073-B2B4-A700DF510ACC}
 	EndGlobalSection
 EndGlobal
