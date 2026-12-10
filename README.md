@@ -4,6 +4,18 @@ Bildschirmbereich aufnehmen, danach in einem Timeline-Editor schneiden, anordnen
 Text-Overlays und Hintergrundmusik hinzufügen und als MP4 exportieren. Oberfläche auf Englisch, jedes
 Bedienelement mit SuperToolTip (Caption, Beschreibung, Tipp, ggf. Tastenkürzel).
 
+## Screenshots 
+
+#### Anwendungsfenster mit geladenem Projekt
+<picture>
+  <img src="docs/screenshot1.png" alt="AF.ScreenRecorder" width="100%">
+</picture>
+
+#### Erweiterte Bearbeitung der Sprecherstimmen-Spur
+<picture>
+  <img src="docs/screenshot2.png" alt="Voce enhancements">
+</picture>
+
 ## Voraussetzungen
 
 * Windows 10 (2004+) / Windows 11, Visual Studio 2026 oder .NET 10 SDK
