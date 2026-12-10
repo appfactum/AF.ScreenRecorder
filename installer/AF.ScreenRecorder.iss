@@ -15,7 +15,7 @@
 #define Root            AddBackslash(SourcePath) + ".."
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.1.0"
 #endif
 #ifndef AppBinDir
   #define AppBinDir Root + "\src\AF.ScreenRecorder\bin\Release\net10.0-windows\win-x64"

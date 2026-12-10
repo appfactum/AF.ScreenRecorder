@@ -14,11 +14,11 @@
     <AssemblyName>AF.ScreenRecorder</AssemblyName>
 
     <Product>AF.SCREENRECORDER</Product>
-    <AssemblyTitle>AF.SCREENRECORDER (AF.DVR - 1)</AssemblyTitle>
-    <Description>AF.DVR - 1 – screen recorder and video editor</Description>
-    <Company>AF</Company>
-    <Copyright>© AF $([System.DateTime]::Now.Year)</Copyright>
-    <Version>1.0.0</Version>
+    <AssemblyTitle>AF.SCREENRECORDER (AF.DVR)</AssemblyTitle>
+    <Description>AF.DVR – screen recorder and video editor</Description>
+    <Company>Heiko Mueller, Softwareentwicklung</Company>
+    <Copyright>© Heiko Mueller $([System.DateTime]::Now.Year)</Copyright>
+    <Version>1.1.0</Version>
 
     <!-- Allows "dotnet build" on non-Windows CI machines -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
