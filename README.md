@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="src/AF.ScreenRecorder/Assets/ReadmeHero.png" alt="AF.SCREENRECORDER (AF.DVR) – Record your screen. Explain it clearly. Share it." width="100%">
+</p>
+
 # AF.SCREENRECORDER (AF.DVR) – Screen Recorder & Video Editor (WPF, .NET 10)
 
 Record an area of the screen, then cut and arrange it in a timeline editor, add transitions, text overlays and
