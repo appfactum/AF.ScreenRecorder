@@ -156,7 +156,7 @@ internal sealed class CameraRecorder
             try { File.Delete(file); } catch { /* nothing written */ }
             if (size == null && fps == 0) break;
         }
-        return $"The camera \"{_camera.Device}\" could not be started – the screen is recorded without it." +
+        return L.F("The camera \"{0}\" could not be started – the screen is recorded without it.", _camera.Device) +
                (string.IsNullOrEmpty(lastError) ? "" : "\n" + LastLine(lastError));
     }
 

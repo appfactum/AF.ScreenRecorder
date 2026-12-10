@@ -277,19 +277,19 @@ public sealed class TimelineControl : FrameworkElement
         if (p == null) return;
 
         if (p.VideoClips.Count == 0)
-            DrawHint(dc, "Record the screen or import a video to start editing", VideoTop, VideoHeight, dip, viewL);
+            DrawHint(dc, L.T("Record the screen or import a video to start editing"), VideoTop, VideoHeight, dip, viewL);
         if (p.TextClips.Count == 0)
-            DrawHint(dc, "Double-click here to add a text box", TextTop, TextHeight, dip, viewL);
+            DrawHint(dc, L.T("Double-click here to add a text box"), TextTop, TextHeight, dip, viewL);
         if (p.ShapeClips.Count == 0)
-            DrawHint(dc, "Double-click here to draw a rectangle, ellipse, arrow or spotlight", ShapeTop, ShapeHeight, dip, viewL);
+            DrawHint(dc, L.T("Double-click here to draw a rectangle, ellipse, arrow or spotlight"), ShapeTop, ShapeHeight, dip, viewL);
         if (p.AudioClips.Count == 0)
-            DrawHint(dc, "Double-click or drop MP3 files here to add background music", AudioTop, AudioHeight, dip, viewL);
+            DrawHint(dc, L.T("Double-click or drop MP3 files here to add background music"), AudioTop, AudioHeight, dip, viewL);
         if (p.VoiceClips.Count == 0)
-            DrawHint(dc, "Switch on 'Voice track' when selecting the recording area to record your microphone here", VoiceTop, VoiceHeight, dip, viewL);
+            DrawHint(dc, L.T("Switch on 'Voice track' when selecting the recording area to record your microphone here"), VoiceTop, VoiceHeight, dip, viewL);
         if (p.ZoomClips.Count == 0)
-            DrawHint(dc, "Zoom: double-click to add a zoom – or use 'Auto zoom' in the track header to zoom on every click", ZoomTop, ZoomHeight, dip, viewL);
+            DrawHint(dc, L.T("Zoom: double-click to add a zoom – or use 'Auto zoom' in the track header to zoom on every click"), ZoomTop, ZoomHeight, dip, viewL);
         if (p.CameraClips.Count == 0)
-            DrawHint(dc, "Switch on 'Camera' when selecting the recording area to record yourself here (picture-in-picture)", CameraTop, CameraHeight, dip, viewL);
+            DrawHint(dc, L.T("Switch on 'Camera' when selecting the recording area to record yourself here (picture-in-picture)"), CameraTop, CameraHeight, dip, viewL);
 
         // ---- video ----
         foreach (var l in _layout)
@@ -304,7 +304,7 @@ public sealed class TimelineControl : FrameworkElement
         if (p.CameraMuted && p.CameraClips.Count > 0)
         {
             dc.DrawRectangle(MutedVeil, null, new Rect(viewL, CameraTop, viewR - viewL, CameraHeight));
-            var mt = Label("Camera track muted – no overlay in preview and export", Math.Max(1, viewR - viewL - 24), 11.5, DimText, dip, bold: true);
+            var mt = Label(L.T("Camera track muted – no overlay in preview and export"), Math.Max(1, viewR - viewL - 24), 11.5, DimText, dip, bold: true);
             dc.DrawText(mt, new Point(viewL + 12, CameraTop + (CameraHeight - mt.Height) / 2));
         }
 
@@ -331,7 +331,7 @@ public sealed class TimelineControl : FrameworkElement
                 // opening a gap: the hatched area becomes a black clip when the mouse is released
                 var gr = new Rect(TimeToX(l.Start), VideoTop + 2, _gap * Pps, VideoHeight - 4);
                 dc.DrawRectangle(GapFill, GapPen, gr);
-                var gl = Label($"Black clip  {_gap:0.0}s", Math.Max(1, gr.Width - 8), 11, Brushes.White, dip, bold: true);
+                var gl = Label(L.F("Black clip  {0:0.0}s", _gap), Math.Max(1, gr.Width - 8), 11, Brushes.White, dip, bold: true);
                 if (gr.Width > 40) dc.DrawText(gl, new Point(gr.Left + 5, gr.Top + 4));
                 ghostX = gr.Right;
             }
@@ -355,7 +355,7 @@ public sealed class TimelineControl : FrameworkElement
                 dc.DrawRectangle(null, InsertPen, new Rect(TimeToX(target.Start), VideoTop + 1, Math.Max(2, target.Duration * Pps), VideoHeight - 2));
             var gr = new Rect(TimeToX(ns), VoiceTop + 3, Math.Max(2, len * Pps), VoiceHeight - 6);
             dc.DrawRoundedRectangle(VoiceOverhang, SelectedPen, gr, 5, 5);
-            var gl = Label(_voiceMoveSync ? "In sync with the picture" : $"{TimelineControl.FormatTime(ns, true)}", Math.Max(1, gr.Width - 8), 10.5, Brushes.White, dip);
+            var gl = Label(_voiceMoveSync ? L.T("In sync with the picture") : $"{TimelineControl.FormatTime(ns, true)}", Math.Max(1, gr.Width - 8), 10.5, Brushes.White, dip);
             if (gr.Width > 40) dc.DrawText(gl, new Point(gr.Left + 5, gr.Top + 2));
         }
 
@@ -454,7 +454,7 @@ public sealed class TimelineControl : FrameworkElement
         }
         if (r.Width > 30)
         {
-            var ft = Label($"🔍 {z.Scale:0.0#}×{(z.IsAuto ? "  auto" : "")}", r.Width - 10, 11, Brushes.White, dip, bold: true);
+            var ft = Label($"🔍 {z.Scale:0.0#}×{(z.IsAuto ? "  " + L.T("auto") : "")}", r.Width - 10, 11, Brushes.White, dip, bold: true);
             dc.DrawText(ft, new Point(r.Left + 6, r.Top + (r.Height - ft.Height) / 2));
         }
         dc.Pop();
@@ -548,7 +548,7 @@ public sealed class TimelineControl : FrameworkElement
         dc.DrawRectangle(clip.IsBlack ? BlackClipHeader : VideoHeader, null, new Rect(r.Left, r.Top, r.Width, headerH));
         if (w > 30)
         {
-            var name = Label(clip.IsBlack ? $"Black   {clip.Duration:0.0}s" : $"{clip.SourceName}   {clip.Duration:0.0}s", w - 12, 11,
+            var name = Label(clip.IsBlack ? L.F("Black   {0:0.0}s", clip.Duration) : $"{clip.SourceName}   {clip.Duration:0.0}s", w - 12, 11,
                 clip.IsBlack ? DimText : Brushes.White, dip);
             dc.DrawText(name, new Point(r.Left + 6, r.Top + 2));
         }
@@ -782,7 +782,7 @@ public sealed class TimelineControl : FrameworkElement
             dc.DrawText(icon, new Point(bg.Left + (bg.Width - icon.Width) / 2, bg.Top + (bg.Height - icon.Height) / 2));
             if (r.Width > 70)
             {
-                string text = c.Hidden ? "Hidden" : c.Shape switch { CameraShape.Circle => "Camera ○", CameraShape.Rounded => "Camera ▢", _ => "Camera □" };
+                string text = c.Hidden ? L.T("Hidden") : c.Shape switch { CameraShape.Circle => L.T("Camera ○"), CameraShape.Rounded => L.T("Camera ▢"), _ => L.T("Camera □") };
                 var ft = Label(text, r.Width - 30, 10.5, Brushes.White, dip, bold: true);
                 var tb = new Rect(r.Left + 24, r.Top + 3, ft.Width + 8, 16);
                 dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(170, 0, 0, 0)), null, tb, 3, 3);
@@ -846,8 +846,8 @@ public sealed class TimelineControl : FrameworkElement
         DrawFadeRamps(dc, r, v.FadeIn, v.FadeOut, seg.Duration);
         if (r.Width > 40)
         {
-            string fx = v.HasEnhancement ? $"   ✦ {v.Enhance!.Preset}" : "";
-            var ft = Label($"{(v.IsSynced ? "Voice" : "Voice (moved)")}   {Math.Round(v.Volume * 100)} %{fx}", r.Width - 12, 10.5, Brushes.White, dip);
+            string fx = v.HasEnhancement ? $"   ✦ {L.T(v.Enhance!.Preset)}" : "";
+            var ft = Label($"{L.T(v.IsSynced ? "Voice" : "Voice (moved)")}   {Math.Round(v.Volume * 100)} %{fx}", r.Width - 12, 10.5, Brushes.White, dip);
             dc.DrawText(ft, new Point(r.Left + 6, r.Top + 1));
         }
         dc.Pop();
@@ -884,7 +884,7 @@ public sealed class TimelineControl : FrameworkElement
             else dc.DrawGeometry(null, ShapeIconPen, icon);
             if (r.Width > 52 && r.Height >= 16)
             {
-                var ft = Label(info.Name, r.Width - 42, r.Height >= 26 ? 12 : 10.5, Brushes.White, dip, bold: true);
+                var ft = Label(info.DisplayName, r.Width - 42, r.Height >= 26 ? 12 : 10.5, Brushes.White, dip, bold: true);
                 dc.DrawText(ft, new Point(r.Left + 34, r.Top + (r.Height - ft.Height) / 2));
             }
         }
@@ -1703,89 +1703,89 @@ public sealed class TimelineControl : FrameworkElement
         switch (hit.Item)
         {
             case VideoClip v:
-                menu.Items.Add(Item("Split at Playhead", "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
+                menu.Items.Add(Item(L.T("Split at Playhead"), "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
                 if (Project?.VideoClips.IndexOf(v) > 0)
                 {
-                    var trans = new MenuItem { Header = "Transition In", Icon = new TextBlock { Text = "\uE8AB", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 13 } };
+                    var trans = new MenuItem { Header = L.T("Transition In"), Icon = new TextBlock { Text = "\uE8AB", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 13 } };
                     foreach (var ti in TransitionCatalog.All)
                     {
                         var kind = ti.Kind;
-                        var mi = new MenuItem { Header = ti.Name, IsCheckable = true, IsChecked = v.Transition == kind };
+                        var mi = new MenuItem { Header = ti.DisplayName, IsCheckable = true, IsChecked = v.Transition == kind };
                         mi.Click += (_, _) => Host?.SetTransition(v, kind);
                         trans.Items.Add(mi);
                     }
                     menu.Items.Add(trans);
                 }
                 int vi = Project?.VideoClips.IndexOf(v) ?? -1;
-                menu.Items.Add(Item("Insert Black Clip Before", "\uE71A", "", () => Host?.InsertBlackClip(vi, 2)));
-                menu.Items.Add(Item("Insert Black Clip After", "\uE71A", "", () => Host?.InsertBlackClip(vi + 1, 2)));
+                menu.Items.Add(Item(L.T("Insert Black Clip Before"), "\uE71A", "", () => Host?.InsertBlackClip(vi, 2)));
+                menu.Items.Add(Item(L.T("Insert Black Clip After"), "\uE71A", "", () => Host?.InsertBlackClip(vi + 1, 2)));
                 menu.Items.Add(new Separator());
-                menu.Items.Add(Item(v.IsBlack ? "Delete Black Clip" : "Delete Clip", "\uE74D", "Del", () => Host?.DeleteSelected()));
+                menu.Items.Add(Item(v.IsBlack ? L.T("Delete Black Clip") : L.T("Delete Clip"), "\uE74D", L.Keys("Del"), () => Host?.DeleteSelected()));
                 break;
             case ChapterMarker cm:
-                menu.Items.Add(Item("Rename Chapter…", "\uE8AC", "", () => Host?.RenameMarker(cm)));
+                menu.Items.Add(Item(L.T("Rename Chapter…"), "\uE8AC", "", () => Host?.RenameMarker(cm)));
                 menu.Items.Add(new Separator());
-                menu.Items.Add(Item("Delete Chapter Marker", "\uE74D", "Del", () => Host?.DeleteSelected()));
+                menu.Items.Add(Item(L.T("Delete Chapter Marker"), "\uE74D", L.Keys("Del"), () => Host?.DeleteSelected()));
                 break;
             case ZoomClip:
-                menu.Items.Add(Item("Duplicate", "\uE8C8", "Ctrl+D", () => Host?.DuplicateSelected()));
-                menu.Items.Add(Item("Auto Zoom from Clicks", "\uE71E", "", () => Host?.AutoZoom()));
+                menu.Items.Add(Item(L.T("Duplicate"), "\uE8C8", L.Keys("Ctrl+D"), () => Host?.DuplicateSelected()));
+                menu.Items.Add(Item(L.T("Auto Zoom from Clicks"), "\uE71E", "", () => Host?.AutoZoom()));
                 menu.Items.Add(new Separator());
-                menu.Items.Add(Item("Delete Zoom", "\uE74D", "Del", () => Host?.DeleteSelected()));
+                menu.Items.Add(Item(L.T("Delete Zoom"), "\uE74D", L.Keys("Del"), () => Host?.DeleteSelected()));
                 break;
             case TextClip:
-                menu.Items.Add(Item("Duplicate", "\uE8C8", "Ctrl+D", () => Host?.DuplicateSelected()));
-                menu.Items.Add(Item("Split at Playhead", "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
+                menu.Items.Add(Item(L.T("Duplicate"), "\uE8C8", L.Keys("Ctrl+D"), () => Host?.DuplicateSelected()));
+                menu.Items.Add(Item(L.T("Split at Playhead"), "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
                 menu.Items.Add(new Separator());
-                menu.Items.Add(Item("Delete Text Box", "\uE74D", "Del", () => Host?.DeleteSelected()));
+                menu.Items.Add(Item(L.T("Delete Text Box"), "\uE74D", L.Keys("Del"), () => Host?.DeleteSelected()));
                 break;
             case ShapeClip:
-                menu.Items.Add(Item("Duplicate", "\uE8C8", "Ctrl+D", () => Host?.DuplicateSelected()));
-                menu.Items.Add(Item("Split at Playhead", "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
+                menu.Items.Add(Item(L.T("Duplicate"), "\uE8C8", L.Keys("Ctrl+D"), () => Host?.DuplicateSelected()));
+                menu.Items.Add(Item(L.T("Split at Playhead"), "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
                 menu.Items.Add(new Separator());
-                menu.Items.Add(Item("Delete Shape", "\uE74D", "Del", () => Host?.DeleteSelected()));
+                menu.Items.Add(Item(L.T("Delete Shape"), "\uE74D", L.Keys("Del"), () => Host?.DeleteSelected()));
                 break;
             case CameraClip cam:
-                menu.Items.Add(Item(cam.Hidden ? "Show Camera Here" : "Hide Camera Here", cam.Hidden ? "\uE7B3" : "\uED1A", "H",
+                menu.Items.Add(Item(cam.Hidden ? L.T("Show Camera Here") : L.T("Hide Camera Here"), cam.Hidden ? "\uE7B3" : "\uED1A", "H",
                     () => cam.Hidden = !cam.Hidden));
-                menu.Items.Add(Item("Split Camera at Playhead", "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
-                menu.Items.Add(Item("Apply Position & Look to All Camera Clips", "\uE8B3", "", () => Host?.ApplyCameraToAll(cam)));
+                menu.Items.Add(Item(L.T("Split Camera at Playhead"), "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
+                menu.Items.Add(Item(L.T("Apply Position & Look to All Camera Clips"), "\uE8B3", "", () => Host?.ApplyCameraToAll(cam)));
                 if (Project is { } cp)
-                    menu.Items.Add(Item(cp.CameraMuted ? "Unmute Camera Track" : "Mute Camera Track", cp.CameraMuted ? "\uE714" : "\uE74F", "",
+                    menu.Items.Add(Item(cp.CameraMuted ? L.T("Unmute Camera Track") : L.T("Mute Camera Track"), cp.CameraMuted ? "\uE714" : "\uE74F", "",
                         () => cp.CameraMuted = !cp.CameraMuted));
                 menu.Items.Add(new Separator());
-                menu.Items.Add(Item("Delete This Camera Part", "\uE74D", "Del", () => Host?.DeleteSelected()));
+                menu.Items.Add(Item(L.T("Delete This Camera Part"), "\uE74D", L.Keys("Del"), () => Host?.DeleteSelected()));
                 break;
             case VoiceClip:
-                menu.Items.Add(Item("Split Voice at Playhead", "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
+                menu.Items.Add(Item(L.T("Split Voice at Playhead"), "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
                 menu.Items.Add(new Separator());
-                menu.Items.Add(Item("Delete This Voice Part", "\uE74D", "Del", () => Host?.DeleteSelected()));
+                menu.Items.Add(Item(L.T("Delete This Voice Part"), "\uE74D", L.Keys("Del"), () => Host?.DeleteSelected()));
                 break;
             case AudioClip:
-                menu.Items.Add(Item("Split at Playhead", "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
+                menu.Items.Add(Item(L.T("Split at Playhead"), "\uE8C6", "S", () => Host?.SplitAtPlayhead()));
                 menu.Items.Add(new Separator());
-                menu.Items.Add(Item("Delete Music Clip", "\uE74D", "Del", () => Host?.DeleteSelected()));
+                menu.Items.Add(Item(L.T("Delete Music Clip"), "\uE74D", L.Keys("Del"), () => Host?.DeleteSelected()));
                 break;
             default:
-                if (hit.Track == TimelineTrack.Text) menu.Items.Add(Item("Add Text Box Here", "\uE8D2", "", () => Host?.AddTextAt(time)));
+                if (hit.Track == TimelineTrack.Text) menu.Items.Add(Item(L.T("Add Text Box Here"), "\uE8D2", "", () => Host?.AddTextAt(time)));
                 else if (hit.Track == TimelineTrack.Shape)
                 {
-                    var add = new MenuItem { Header = "Draw Shape Here", Icon = new TextBlock { Text = "\uE70F", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 13 } };
+                    var add = new MenuItem { Header = L.T("Draw Shape Here"), Icon = new TextBlock { Text = "\uE70F", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 13 } };
                     foreach (var mi in ShapeMenu.Items(k => Host?.AddShapeAt(time, k))) add.Items.Add(mi);
                     menu.Items.Add(add);
                 }
-                else if (hit.Track == TimelineTrack.Audio) menu.Items.Add(Item("Add Music Here…", "\uEC4F", "", () => Host?.AddMusicAt(time)));
+                else if (hit.Track == TimelineTrack.Audio) menu.Items.Add(Item(L.T("Add Music Here…"), "\uEC4F", "", () => Host?.AddMusicAt(time)));
                 else if (hit.Track == TimelineTrack.Zoom)
                 {
-                    menu.Items.Add(Item("Add Zoom Here", "\uE71E", "Z", () => Host?.AddZoomAt(time)));
-                    menu.Items.Add(Item("Auto Zoom from Clicks", "\uE71E", "", () => Host?.AutoZoom()));
+                    menu.Items.Add(Item(L.T("Add Zoom Here"), "\uE71E", "Z", () => Host?.AddZoomAt(time)));
+                    menu.Items.Add(Item(L.T("Auto Zoom from Clicks"), "\uE71E", "", () => Host?.AutoZoom()));
                 }
-                else if (hit.Track == TimelineTrack.Ruler) menu.Items.Add(Item("Add Chapter Marker Here", "\uE7C1", "C", () => Host?.AddMarkerAt(time)));
+                else if (hit.Track == TimelineTrack.Ruler) menu.Items.Add(Item(L.T("Add Chapter Marker Here"), "\uE7C1", "C", () => Host?.AddMarkerAt(time)));
                 else if (hit.Track == TimelineTrack.Camera && Project is { CameraClips.Count: > 0 } cmp)
-                    menu.Items.Add(Item(cmp.CameraMuted ? "Unmute Camera Track" : "Mute Camera Track", cmp.CameraMuted ? "\uE714" : "\uE74F", "",
+                    menu.Items.Add(Item(cmp.CameraMuted ? L.T("Unmute Camera Track") : L.T("Mute Camera Track"), cmp.CameraMuted ? "\uE714" : "\uE74F", "",
                         () => cmp.CameraMuted = !cmp.CameraMuted));
                 else if (hit.Track == TimelineTrack.Video && Project is { VideoClips.Count: > 0 } vp)
-                    menu.Items.Add(Item("Add Black Clip at End", "\uE71A", "", () => Host?.InsertBlackClip(vp.VideoClips.Count, 2)));
+                    menu.Items.Add(Item(L.T("Add Black Clip at End"), "\uE71A", "", () => Host?.InsertBlackClip(vp.VideoClips.Count, 2)));
                 else return;
                 break;
         }
@@ -1794,16 +1794,16 @@ public sealed class TimelineControl : FrameworkElement
             menu.Items.Add(new Separator());
             var point = HitAutoPoint(p);
             if (point != null)
-                menu.Items.Add(Item("Delete Volume Point", "\uE738", "Double-click", () => proj.MusicAutomation.Remove(point)));
+                menu.Items.Add(Item(L.T("Delete Volume Point"), "\uE738", L.Keys("Double-click"), () => proj.MusicAutomation.Remove(point)));
             else
             {
                 double level = SnapLevel(YToLevel(p.Y));
-                menu.Items.Add(Item($"Add Volume Point Here ({level * 100:0} %)", "\uE710", "Ctrl+Click", () => AddAutoPoint(time, level)));
+                menu.Items.Add(Item(L.F("Add Volume Point Here ({0:0} %)", level * 100), "\uE710", L.Keys("Ctrl+Click"), () => AddAutoPoint(time, level)));
             }
             if (proj.VoiceClips.Count > 0 && proj.AudioClips.Count > 0)
-                menu.Items.Add(Item("Level Music to Voice", "\uE9E9", "", () => Host?.AutoLevelMusic()));
+                menu.Items.Add(Item(L.T("Level Music to Voice"), "\uE9E9", "", () => Host?.AutoLevelMusic()));
             if (proj.MusicAutomation.Count > 0)
-                menu.Items.Add(Item("Clear Volume Automation", "\uE894", "", () => proj.MusicAutomation.Clear()));
+                menu.Items.Add(Item(L.T("Clear Volume Automation"), "\uE894", "", () => proj.MusicAutomation.Clear()));
         }
         menu.IsOpen = true;
         e.Handled = true;
@@ -1812,11 +1812,11 @@ public sealed class TimelineControl : FrameworkElement
     private void OpenTransitionMenu(VideoClip clip)
     {
         var menu = new ContextMenu { PlacementTarget = this, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
-        menu.Items.Add(new MenuItem { Header = "Transition into this clip", IsEnabled = false });
+        menu.Items.Add(new MenuItem { Header = L.T("Transition into this clip"), IsEnabled = false });
         foreach (var ti in TransitionCatalog.All)
         {
             var kind = ti.Kind;
-            var mi = new MenuItem { Header = ti.Name, IsCheckable = true, IsChecked = clip.Transition == kind, ToolTip = ti.Description };
+            var mi = new MenuItem { Header = ti.DisplayName, IsCheckable = true, IsChecked = clip.Transition == kind, ToolTip = ti.DisplayDescription };
             mi.Click += (_, _) => Host?.SetTransition(clip, kind);
             menu.Items.Add(mi);
         }

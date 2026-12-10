@@ -194,7 +194,7 @@ public sealed class ScreenCapture : IAsyncDisposable
             p.Dispose();
             CloseAudio();
             if (cameraStart != null) { await cameraStart; await StopCameraAsync(); }
-            throw new FfmpegException("The screen recording could not be started.\n" + log.Trim(), log);
+            throw new FfmpegException(L.T("The screen recording could not be started.\n") + log.Trim(), log);
         }
         Segments.Add(new RecordedSegment(file, _inputs.Select(i => i.Info).ToList()));
         Recovery.WriteJournal(Segments, _camera?.Device); // crash safety: the files being written right now
@@ -369,7 +369,7 @@ public sealed class ScreenCapture : IAsyncDisposable
         catch (Exception ex)
         {
             cap.Dispose();
-            var msg = $"{what} is not recorded: {ex.Message}";
+            var msg = L.F("{0} is not recorded: {1}", what, ex.Message);
             if (!Warnings.Contains(msg)) Warnings.Add(msg);
         }
     }

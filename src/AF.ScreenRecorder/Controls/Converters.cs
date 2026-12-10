@@ -4,6 +4,31 @@ using System.Windows.Data;
 
 namespace AF.ScreenRecorder.Controls;
 
+/// <summary>
+/// Shows a list entry in the user interface language: enum values are split into words
+/// ("BottomCenter" → "Bottom Center") and translated, strings are translated.
+/// </summary>
+public sealed class TrConverter : IValueConverter, IMultiValueConverter
+{
+    // multi binding: [0] = the entry, [1] = the language (only there so the text updates when the language changes)
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
+        Convert(values.Length > 0 ? values[0] : null!, targetType, parameter, culture);
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => [];
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+    {
+        null => "",
+        Enum e => L.T(Words(e.ToString())),
+        string s => L.T(s),
+        _ => value.ToString() ?? "",
+    };
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+
+    private static string Words(string name) => System.Text.RegularExpressions.Regex.Replace(name, "(?<=[a-z])(?=[A-Z])", " ");
+}
+
 public sealed class NotConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
@@ -28,7 +53,7 @@ public sealed class BoolTextConverter : IValueConverter
 {
     public string TrueText { get; set; } = "";
     public string FalseText { get; set; } = "";
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is true ? TrueText : FalseText;
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => L.T(value is true ? TrueText : FalseText);
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 

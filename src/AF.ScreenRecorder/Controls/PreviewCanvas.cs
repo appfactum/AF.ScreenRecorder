@@ -311,7 +311,7 @@ public sealed class PreviewCanvas : FrameworkElement
             var win = ZoomWindow(zc);
             var veil = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(0, 0, W, H)), new RectangleGeometry(win));
             dc.DrawGeometry(new SolidColorBrush(Color.FromArgb(140, 0, 0, 0)), null, veil);
-            var label = new FormattedText($"Zoom {zc.Scale:0.0#}×", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            var label = new FormattedText(L.F("Zoom {0:0.0#}×", zc.Scale), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                 new Typeface("Segoe UI"), 14 / s, Brushes.White, 1);
             dc.DrawText(label, new Point(win.X + 6 / s, win.Y + 4 / s));
         }

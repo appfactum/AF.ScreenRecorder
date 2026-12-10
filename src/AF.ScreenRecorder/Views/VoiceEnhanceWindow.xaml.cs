@@ -43,7 +43,7 @@ public partial class VoiceEnhanceWindow : Window
     {
         InitializeComponent();
         PresetBox.ItemsSource = VoiceEnhancement.PresetNames.Append(CustomPreset).ToList();
-        TargetBox.ItemsSource = Targets.Select(t => t.Label).ToList();
+        TargetBox.ItemsSource = Targets.Select(t => L.T(t.Label)).ToList();
         TargetBox.SelectedIndex = 1;
         PreviewKeyDown += OnPreviewKeyDown;
         Closed += (_, _) => Watch(null);
@@ -54,7 +54,7 @@ public partial class VoiceEnhanceWindow : Window
     public void SetClip(VoiceClip? clip, string info)
     {
         _clip = clip;
-        ClipText.Text = clip == null ? "No voice clip selected" : info;
+        ClipText.Text = clip == null ? L.T("No voice clip selected") : info;
         Refresh();
     }
 
@@ -75,8 +75,8 @@ public partial class VoiceEnhanceWindow : Window
             Modules.IsEnabled = e is { Enabled: true };
             AutoButton.IsEnabled = NormalizeButton.IsEnabled = e is { Enabled: true } && !_busy;
             PresetBox.SelectedItem = e?.Preset ?? "Natural";
-            if (hasClip && e == null) StatusLine.Text = "This clip is not enhanced yet – choose a preset and tick 'Enhance this clip'.";
-            else if (e is { Enabled: false }) StatusLine.Text = "Enhancement is switched off for this clip – it sounds exactly as recorded.";
+            if (hasClip && e == null) StatusLine.Text = L.T("This clip is not enhanced yet – choose a preset and tick 'Enhance this clip'.");
+            else if (e is { Enabled: false }) StatusLine.Text = L.T("Enhancement is switched off for this clip – it sounds exactly as recorded.");
             else if (!_busy) StatusLine.Text = "";
         }
         finally { _updating = false; }
@@ -88,7 +88,7 @@ public partial class VoiceEnhanceWindow : Window
     public void SetPlaying(bool playing)
     {
         PlayGlyph.Text = playing ? "" : "";
-        PlayText.Text = playing ? "Pause" : "Play";
+        PlayText.Text = playing ? L.T("Pause") : L.T("Play");
     }
 
     private void Watch(VoiceEnhancement? e)
@@ -161,13 +161,13 @@ public partial class VoiceEnhanceWindow : Window
             finally { _applyingPreset = false; }
         }
         Refresh();
-        StatusLine.Text = $"Preset '{name}' applied. Fine-tune the modules below – or use 'Auto setup' to adapt it to this recording.";
+        StatusLine.Text = L.F("Preset '{0}' applied. Fine-tune the modules below – or use 'Auto setup' to adapt it to this recording.", L.T(name));
         SettingsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void ApplyAll_Click(object sender, RoutedEventArgs e)
     {
-        if (_clip?.Enhance == null) { StatusLine.Text = "Switch on the enhancement for this clip first."; return; }
+        if (_clip?.Enhance == null) { StatusLine.Text = L.T("Switch on the enhancement for this clip first."); return; }
         ApplyAllRequested?.Invoke(this, _clip);
     }
 
@@ -178,27 +178,27 @@ public partial class VoiceEnhanceWindow : Window
     private async Task<bool> NormalizeAsync()
     {
         if (_clip?.Enhance is not { } fx || ProjectProvider?.Invoke() is not { } project) return false;
-        SetBusy(true, "Measuring the loudness of this clip…");
+        SetBusy(true, L.T("Measuring the loudness of this clip…"));
         try
         {
             var probe = fx.Clone();
             probe.Gain = 0;
             var lufs = await VoiceAnalysis.MeasureLoudnessAsync(project, _clip, probe);
-            if (lufs is not double l) { StatusLine.Text = "The loudness could not be measured (the clip is silent or too short)."; return false; }
+            if (lufs is not double l) { StatusLine.Text = L.T("The loudness could not be measured (the clip is silent or too short)."); return false; }
             double target = Targets[Math.Clamp(TargetBox.SelectedIndex, 0, Targets.Length - 1)].Lufs;
             fx.Gain = target - l;
             StatusLine.Text = string.Format(CultureInfo.InvariantCulture,
-                "Measured {0:0.0} LUFS → output gain {1:+0.0;-0.0;0} dB for {2:0} LUFS.", l, fx.Gain, target);
+                L.T("Measured {0:0.0} LUFS → output gain {1:+0.0;-0.0;0} dB for {2:0} LUFS."), l, fx.Gain, target);
             return true;
         }
-        catch (Exception ex) { StatusLine.Text = "Measuring failed: " + ex.Message; return false; }
+        catch (Exception ex) { StatusLine.Text = L.T("Measuring failed: ") + ex.Message; return false; }
         finally { SetBusy(false); }
     }
 
     private async void Auto_Click(object sender, RoutedEventArgs e)
     {
         if (_clip?.Enhance is not { } fx || ProjectProvider?.Invoke() is not { } project) return;
-        SetBusy(true, "Measuring the background noise of this clip…");
+        SetBusy(true, L.T("Measuring the background noise of this clip…"));
         string noiseInfo = "";
         try
         {
@@ -212,10 +212,10 @@ public partial class VoiceEnhanceWindow : Window
                 if (noise > -60) fx.NoiseOn = true;
                 if (noise > -50) fx.GateOn = true;
                 if (noise > -42) fx.NoiseReduction = Math.Max(fx.NoiseReduction, 18);
-                noiseInfo = string.Format(CultureInfo.InvariantCulture, "Background noise {0:0} dB, speech {1:0} dB. ", noise, speech);
+                noiseInfo = string.Format(CultureInfo.InvariantCulture, L.T("Background noise {0:0} dB, speech {1:0} dB. "), noise, speech);
             }
         }
-        catch (Exception ex) { StatusLine.Text = "Measuring failed: " + ex.Message; SetBusy(false); return; }
+        catch (Exception ex) { StatusLine.Text = L.T("Measuring failed: ") + ex.Message; SetBusy(false); return; }
         SetBusy(false);
         if (await NormalizeAsync()) StatusLine.Text = noiseInfo + StatusLine.Text;
     }

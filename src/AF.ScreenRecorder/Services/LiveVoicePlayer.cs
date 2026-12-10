@@ -206,7 +206,7 @@ public sealed class LiveVoicePlayer : IDisposable
                 lock (_errors) err = _errors.ToString().Trim();
                 var line = err.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0)
                               .FirstOrDefault(l => l.Contains("Error", StringComparison.OrdinalIgnoreCase) || l.Contains("Invalid", StringComparison.OrdinalIgnoreCase))
-                           ?? err.Split('\n').LastOrDefault(l => l.Trim().Length > 0)?.Trim() ?? "FFmpeg delivered no sound.";
+                           ?? err.Split('\n').LastOrDefault(l => l.Trim().Length > 0)?.Trim() ?? L.T("FFmpeg delivered no sound.");
                 Failed?.Invoke(line);
             }
             lock (_lock) _wave = IntPtr.Zero;

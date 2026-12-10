@@ -108,7 +108,7 @@ public sealed class VideoClip : ObservableObject
         set => Out = In + Math.Clamp(value, 0.2, MaxBlackDuration);
     }
 
-    [JsonIgnore] public string DisplayTitle => IsBlack ? (IsPlainBlack ? "Black Clip" : "Color Clip") : "Video Clip";
+    [JsonIgnore] public string DisplayTitle => IsBlack ? (IsPlainBlack ? L.T("Black Clip") : L.T("Color Clip")) : L.T("Video Clip");
 
     private string _color = "#FF000000";
     /// <summary>Colour of a generated clip (<see cref="IsBlack"/>): black or e.g. the brand colour of an intro.</summary>
@@ -157,7 +157,7 @@ public sealed class TextClip : ObservableObject
 {
     private double _start, _duration = 3;
     private double _x = 80, _y = 80, _width = 640, _height = 140;
-    private string _text = "Your text here";
+    private string _text = L.T("Your text here");
     private string _background = "#D91E2230";
     private string _foreground = "#FFFFFFFF";
     private TextHAlign _hAlign = TextHAlign.Center;

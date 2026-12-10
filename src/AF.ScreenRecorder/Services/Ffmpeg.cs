@@ -79,7 +79,7 @@ public static partial class Ffmpeg
 
     public static ProcessStartInfo NewStartInfo(IEnumerable<string> args)
     {
-        var psi = new ProcessStartInfo(Path ?? throw new InvalidOperationException("FFmpeg was not found."))
+        var psi = new ProcessStartInfo(Path ?? throw new InvalidOperationException(L.T("FFmpeg was not found.")))
         {
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -129,7 +129,7 @@ public static partial class Ffmpeg
             string text;
             lock (log) text = log.ToString();
             var lastLines = string.Join(Environment.NewLine, text.Split('\n').Where(l => l.Trim().Length > 0).TakeLast(6));
-            throw new FfmpegException("FFmpeg failed: " + lastLines, text);
+            throw new FfmpegException(L.T("FFmpeg failed: ") + lastLines, text);
         }
     }
 

@@ -22,12 +22,29 @@ public sealed class AlignmentPicker : UniformGrid
     public TextVAlign VAlign { get => (TextVAlign)GetValue(VAlignProperty); set => SetValue(VAlignProperty, value); }
 
     private static readonly string[] VNames = ["Top", "Middle", "Bottom"];
+
+    private void Retext()
+    {
+        for (int i = 0; i < _buttons.Length; i++)
+            if (_buttons[i] is { } b) SetTexts(b, i / 3, i % 3);
+    }
+
+    /// <summary>Tooltip of one of the nine buttons, in the current language.</summary>
+    private static void SetTexts(DependencyObject b, int v, int h)
+    {
+        string place = $"{VNames[v]} {HNames[h]}";
+        Super.SetCaption(b, L.T(place));
+        Super.SetDescription(b, L.F("Places the text at the position “{0}” in the box. The font size is still chosen automatically so the text always fits.", L.T(place)));
+    }
     private static readonly string[] HNames = ["left", "center", "right"];
 
     public AlignmentPicker()
     {
         Rows = 3;
         Columns = 3;
+        // tooltips follow the user interface language while the picker is shown
+        Loaded += (_, _) => { L.LanguageChanged -= Retext; L.LanguageChanged += Retext; };
+        Unloaded += (_, _) => L.LanguageChanged -= Retext;
         Width = 108;
         Height = 84;
         HorizontalAlignment = HorizontalAlignment.Left;
@@ -54,8 +71,7 @@ public sealed class AlignmentPicker : UniformGrid
                     VerticalContentAlignment = VerticalAlignment.Stretch,
                     Content = new Grid { Children = { glyph } },
                 };
-                Super.SetCaption(b, $"{VNames[v]} {HNames[h]}");
-                Super.SetDescription(b, $"Places the text at the {VNames[v].ToLowerInvariant()} {HNames[h]} of the box. The font size is still chosen automatically so the text always fits.");
+                SetTexts(b, v, h);
                 b.Click += (_, _) => { HAlign = ha; VAlign = va; Sync(); };
                 _buttons[v * 3 + h] = b;
                 Children.Add(b);

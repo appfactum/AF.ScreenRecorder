@@ -6,6 +6,8 @@ namespace AF.ScreenRecorder.Services;
 /// <summary>User settings stored in %AppData%\AF.ScreenRecorder\settings.json.</summary>
 public sealed class AppSettings
 {
+    /// <summary>User interface language: "en" or "de"; null = follow Windows on first start.</summary>
+    public string? Language { get; set; }
     public int RecordFps { get; set; } = 30;
     public bool ShowCursor { get; set; } = true;
     public bool Countdown { get; set; } = true;
@@ -114,7 +116,7 @@ public sealed class AppSettings
             var root = Path.GetPathRoot(Path.GetFullPath(folder));
             if (string.IsNullOrEmpty(root) || root.StartsWith(@"\\")) return "";
             double gb = new DriveInfo(root).AvailableFreeSpace / 1024.0 / 1024.0 / 1024.0;
-            return gb >= 10 ? $"{gb:0} GB free" : $"{gb:0.0} GB free";
+            return gb >= 10 ? L.F("{0:0} GB free", gb) : L.F("{0:0.0} GB free", gb);
         }
         catch { return ""; }
     }

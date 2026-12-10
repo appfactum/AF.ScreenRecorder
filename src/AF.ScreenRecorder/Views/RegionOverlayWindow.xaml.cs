@@ -238,7 +238,7 @@ public partial class RegionOverlayWindow : Window
         VoiceToggle.IsChecked = RegionSelector.SeparateVoice; // shared by the overlays of all monitors
         CameraToggle.IsChecked = RegionSelector.RecordCamera && RegionSelector.CameraName != null;
         CameraToggle.IsEnabled = RegionSelector.CameraName != null;
-        CameraToggleText.Text = RegionSelector.CameraName == null ? "No camera" : "Camera";
+        CameraToggleText.Text = RegionSelector.CameraName == null ? L.T("No camera") : L.T("Camera");
         if (Selection is not Rect r)
         {
             ActionBar.Visibility = Visibility.Collapsed;
@@ -274,12 +274,12 @@ public partial class RegionOverlayWindow : Window
         {
             r = PhysicalToDip(hit.Bounds);
             r.Intersect(Bounds);
-            _hoverTitle = string.IsNullOrWhiteSpace(hit.Title) ? "Window" : hit.Title;
+            _hoverTitle = string.IsNullOrWhiteSpace(hit.Title) ? L.T("Window") : hit.Title;
         }
         else
         {
             r = Bounds;
-            _hoverTitle = "Entire screen";
+            _hoverTitle = L.T("Entire screen");
         }
         _hover = r.IsEmpty ? Bounds : r;
         Layer.Hover = _hover;
@@ -421,7 +421,7 @@ public partial class RegionOverlayWindow : Window
         var phys = _exact is Int32Rect exact ? exact : DipToPhysical(r);
         if (phys.Width < 32 || phys.Height < 32)
         {
-            MessageBox.Show(this, "The selected area is too small. Please select at least 32 × 32 pixels.", AppInfo.Name,
+            MessageBox.Show(this, L.T("The selected area is too small. Please select at least 32 × 32 pixels."), AppInfo.Name,
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }

@@ -33,10 +33,10 @@ public partial class ExportWindow : Window
         FolderBox.Text = !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder) ? folder : DefaultFolder;
         NameBox.Text = Sanitize(suggestedName);
 
-        QualityBox.ItemsSource = new[] { new Choice("High (best for screen text)", 18), new Choice("Standard", 23), new Choice("Compact (small file)", 28) };
+        QualityBox.ItemsSource = new[] { new Choice(L.T("High (best for screen text)"), 18), new Choice(L.T("Standard"), 23), new Choice(L.T("Compact (small file)"), 28) };
         QualityBox.SelectedIndex = 0;
 
-        var res = new List<Choice> { new($"Original ({project.OutputWidth} × {project.OutputHeight})", project.OutputHeight) };
+        var res = new List<Choice> { new(L.F("Original ({0} × {1})", project.OutputWidth, project.OutputHeight), project.OutputHeight) };
         foreach (var h in new[] { 1080, 720, 480 })
             if (h < project.OutputHeight) res.Add(new Choice($"{h}p ({Even(project.OutputWidth * (double)h / project.OutputHeight)} × {h})", h));
         ResolutionBox.ItemsSource = res;
@@ -45,7 +45,7 @@ public partial class ExportWindow : Window
         Closing += (_, e) =>
         {
             if (!_running) return;
-            if (MessageBox.Show(this, "Cancel the running export?", "Export", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            if (MessageBox.Show(this, L.T("Cancel the running export?"), L.T("Export"), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                 _cts?.Cancel();
             e.Cancel = true; // the dialog closes itself once FFmpeg has stopped
         };
@@ -81,7 +81,7 @@ public partial class ExportWindow : Window
         var current = CurrentFolder();
         var dlg = new OpenFolderDialog
         {
-            Title = "Choose the output folder",
+            Title = L.T("Choose the output folder"),
             InitialDirectory = Directory.Exists(current) ? current : DefaultFolder,
         };
         if (dlg.ShowDialog(this) != true) return;
@@ -110,7 +110,7 @@ public partial class ExportWindow : Window
             Directory.CreateDirectory(f);
             Process.Start(new ProcessStartInfo("explorer.exe", $"\"{f}\"") { UseShellExecute = true });
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Export"); }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, L.T("Export")); }
     }
 
     private async void Export_Click(object sender, RoutedEventArgs e)
@@ -127,12 +127,12 @@ public partial class ExportWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "The output folder cannot be used:\n" + ex.Message, "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, L.T("The output folder cannot be used:\n") + ex.Message, L.T("Export"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         if (File.Exists(path) &&
-            MessageBox.Show(this, $"\"{Path.GetFileName(path)}\" already exists. Overwrite it?", "Export",
+            MessageBox.Show(this, L.F("\"{0}\" already exists. Overwrite it?", Path.GetFileName(path)), L.T("Export"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
         int crf = ((Choice)QualityBox.SelectedItem).Value;
@@ -146,7 +146,7 @@ public partial class ExportWindow : Window
         ExportButton.IsEnabled = false;
         ProgressPanel.Visibility = Visibility.Visible;
         DonePanel.Visibility = OpenFolderButton.Visibility = PlayButton.Visibility = Visibility.Collapsed;
-        CloseButton.Content = "Cancel";
+        CloseButton.Content = L.T("Cancel");
         _cts = new CancellationTokenSource();
         _running = true;
         var sw = Stopwatch.StartNew();
@@ -157,7 +157,7 @@ public partial class ExportWindow : Window
             if (p > 0.02)
             {
                 var remaining = TimeSpan.FromSeconds(sw.Elapsed.TotalSeconds / p * (1 - p));
-                ProgressText.Text = $"Rendering… about {remaining:m\\:ss} remaining";
+                ProgressText.Text = L.F("Rendering… about {0:m\\:ss} remaining", remaining);
             }
         });
 
@@ -172,7 +172,7 @@ public partial class ExportWindow : Window
             ProgressPanel.Visibility = Visibility.Collapsed;
             DonePanel.Visibility = Visibility.Visible;
             var size = new FileInfo(path).Length / 1024.0 / 1024.0;
-            DoneText.Text = $"Exported in {sw.Elapsed:m\\:ss} – {Path.GetFileName(path)} ({size:0.0} MB)";
+            DoneText.Text = L.F("Exported in {0:m\\:ss} – {1} ({2:0.0} MB)", sw.Elapsed, Path.GetFileName(path), size);
             if (_project.Markers.Count > 0)
             {
                 // the YouTube chapter list next to the video, ready to paste into the description
@@ -181,18 +181,18 @@ public partial class ExportWindow : Window
                 try
                 {
                     File.WriteAllText(chaptersFile, list);
-                    DoneText.Text += $"\nChapters are in the video and in {Path.GetFileName(chaptersFile)} (for the YouTube description).";
+                    DoneText.Text += L.F("\nChapters are in the video and in {0} (for the YouTube description).", Path.GetFileName(chaptersFile));
                     if (warning != null) DoneText.Text += "\n⚠ " + warning;
                 }
                 catch (IOException) { }
             }
             OpenFolderButton.Visibility = PlayButton.Visibility = Visibility.Visible;
-            CloseButton.Content = "Close";
+            CloseButton.Content = L.T("Close");
         }
         catch (OperationCanceledException)
         {
             ProgressPanel.Visibility = Visibility.Collapsed;
-            CloseButton.Content = "Close";
+            CloseButton.Content = L.T("Close");
             _running = false;
             Close();
             return;
@@ -200,9 +200,9 @@ public partial class ExportWindow : Window
         catch (Exception ex)
         {
             ProgressPanel.Visibility = Visibility.Collapsed;
-            CloseButton.Content = "Close";
+            CloseButton.Content = L.T("Close");
             var details = ex is FfmpegException fe ? fe.Log : ex.ToString();
-            MessageBox.Show(this, "The export failed.\n\n" + ex.Message + "\n\n" + Truncate(details, 1500), "Export",
+            MessageBox.Show(this, L.T("The export failed.\n\n") + ex.Message + "\n\n" + Truncate(details, 1500), L.T("Export"),
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally

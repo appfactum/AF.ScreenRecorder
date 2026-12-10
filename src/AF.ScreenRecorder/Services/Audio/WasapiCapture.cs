@@ -121,27 +121,27 @@ public sealed class WasapiCapture : IDisposable
             IMMDevice device;
             var flow = _loopback ? EDataFlow.Render : EDataFlow.Capture;
             if (!string.IsNullOrEmpty(_deviceId))
-                CoreAudio.Check(en.GetDevice(_deviceId, out device), "Opening the audio device");
+                CoreAudio.Check(en.GetDevice(_deviceId, out device), L.T("Opening the audio device"));
             else
                 CoreAudio.Check(en.GetDefaultAudioEndpoint(flow, _loopback ? ERole.Multimedia : ERole.Communications, out device),
-                    _loopback ? "Finding the default speakers" : "Finding the default microphone");
+                    _loopback ? L.T("Finding the default speakers") : L.T("Finding the default microphone"));
             DeviceName = AudioDevices.GetName(device) ?? "";
 
             var iid = CoreAudio.IID_IAudioClient;
-            CoreAudio.Check(device.Activate(ref iid, CoreAudio.CLSCTX_ALL, IntPtr.Zero, out var obj), "Activating the audio client");
+            CoreAudio.Check(device.Activate(ref iid, CoreAudio.CLSCTX_ALL, IntPtr.Zero, out var obj), L.T("Activating the audio client"));
             client = (IAudioClient)obj;
-            CoreAudio.Check(client.GetMixFormat(out mixFormat), "Reading the audio format");
+            CoreAudio.Check(client.GetMixFormat(out mixFormat), L.T("Reading the audio format"));
             Format = ParseFormat(mixFormat);
 
             const long bufferDuration = 2_000_000; // 200 ms in 100-ns units
             uint flags = _loopback ? CoreAudio.AUDCLNT_STREAMFLAGS_LOOPBACK : 0;
             CoreAudio.Check(client.Initialize(CoreAudio.AUDCLNT_SHAREMODE_SHARED, flags, bufferDuration, 0, mixFormat, IntPtr.Zero),
-                "Initializing audio capture");
+                L.T("Initializing audio capture"));
 
             var cid = CoreAudio.IID_IAudioCaptureClient;
-            CoreAudio.Check(client.GetService(ref cid, out var svc), "Getting the capture client");
+            CoreAudio.Check(client.GetService(ref cid, out var svc), L.T("Getting the capture client"));
             var capture = (IAudioCaptureClient)svc;
-            CoreAudio.Check(client.Start(), "Starting audio capture");
+            CoreAudio.Check(client.Start(), L.T("Starting audio capture"));
             ready.TrySetResult();
 
             int blockAlign = Format.BlockAlign;

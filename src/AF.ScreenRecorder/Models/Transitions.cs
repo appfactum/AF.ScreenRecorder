@@ -24,7 +24,12 @@ public enum TransitionKind
     ZoomIn,
 }
 
-public sealed record TransitionInfo(TransitionKind Kind, string Name, string FfmpegName, string Description);
+public sealed record TransitionInfo(TransitionKind Kind, string Name, string FfmpegName, string Description)
+{
+    // texts follow the user interface language (the catalog keeps the English originals)
+    public string DisplayName => L.T(Name);
+    public string DisplayDescription => L.T(Description);
+}
 
 public static class TransitionCatalog
 {

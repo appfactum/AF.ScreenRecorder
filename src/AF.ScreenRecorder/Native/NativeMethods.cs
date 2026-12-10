@@ -20,6 +20,17 @@ public sealed record TopWindow(IntPtr Handle, Int32Rect Bounds, string Title);
 
 internal static partial class NativeMethods
 {
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
+    private const int SM_CXPADDEDBORDER = 92;
+
+    /// <summary>Width of the padded window border in device-independent pixels (part of the frame a maximized window hides).</summary>
+    public static double PaddedBorderWidth(System.Windows.Media.Visual visual)
+    {
+        double scale = System.Windows.Media.VisualTreeHelper.GetDpi(visual).DpiScaleX;
+        return GetSystemMetrics(SM_CXPADDEDBORDER) / (scale > 0 ? scale : 1);
+    }
+
     public const int GWL_EXSTYLE = -20;
     public const int WS_EX_TRANSPARENT = 0x20;
     public const int WS_EX_TOOLWINDOW = 0x80;

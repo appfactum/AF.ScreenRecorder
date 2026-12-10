@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AF.ScreenRecorder"
                     xmlns:c="clr-namespace:AF.ScreenRecorder.Controls">
 
     <BooleanToVisibilityConverter x:Key="BoolToVis"/>
@@ -41,7 +42,7 @@
                     <TextBlock Text="&#xE82F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
                                Foreground="#FFFFC857" Margin="0,1,8,0" VerticalAlignment="Top"/>
                     <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="12" LineHeight="17" Foreground="#FFF1E2B8">
-                        <Run Text="Tip: " FontWeight="SemiBold" Foreground="#FFFFC857"/><Run Text="{Binding Tip, Mode=OneWay}"/>
+                        <Run Text="{l:T 'Tip: '}" FontWeight="SemiBold" Foreground="#FFFFC857"/><Run Text="{Binding Tip, Mode=OneWay}"/>
                     </TextBlock>
                 </Grid>
             </Border>

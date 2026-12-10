@@ -1,10 +1,11 @@
 <Window x:Class="AF.ScreenRecorder.Views.RecordingToolbar"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AF.ScreenRecorder"
         xmlns:c="clr-namespace:AF.ScreenRecorder.Controls"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         ShowInTaskbar="True" Topmost="True" SizeToContent="WidthAndHeight" WindowStartupLocation="Manual"
-        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" Title="AF.DVR – Recording">
+        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" Title="{l:T 'AF.DVR – Recording'}">
     <Border Margin="12" Background="#F21A1D24" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="6">
         <Border.Effect>
             <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.55"/>
@@ -12,24 +13,24 @@
         <StackPanel Orientation="Horizontal">
             <!-- drag grip -->
             <Border x:Name="Grip" Width="18" Background="Transparent" Cursor="SizeAll" MouseLeftButtonDown="Grip_MouseLeftButtonDown"
-                    c:Super.Caption="Move Control Bar"
-                    c:Super.Description="Drag here to move this control bar somewhere else on the screen."
-                    c:Super.Tip="The bar is hidden from the recording, so it does not matter if it overlaps the recorded area.">
+                    c:Super.Caption="{l:T 'Move Control Bar'}"
+                    c:Super.Description="{l:T 'Drag here to move this control bar somewhere else on the screen.'}"
+                    c:Super.Tip="{l:T 'The bar is hidden from the recording, so it does not matter if it overlaps the recorded area.'}">
                 <TextBlock Text="&#xE76F;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource TextDimBrush}"/>
             </Border>
 
             <Ellipse x:Name="Dot" Width="12" Height="12" Fill="{StaticResource RecordBrush}" Margin="8,0,8,0" VerticalAlignment="Center"/>
             <StackPanel VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="84">
                 <TextBlock x:Name="TimeText" Text="00:00" FontSize="18" FontWeight="SemiBold" FontFamily="Consolas"/>
-                <TextBlock x:Name="StateText" Text="Get ready…" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
+                <TextBlock x:Name="StateText" Text="{l:T 'Get ready…'}" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
             </StackPanel>
 
             <!-- live audio level meters -->
             <StackPanel x:Name="SysMeterPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0" Visibility="Collapsed"
                         Background="Transparent"
-                        c:Super.Caption="System Audio Level"
-                        c:Super.Description="Everything you hear on this PC (videos, notifications, app sounds) is recorded. The bar shows the current level."
-                        c:Super.Tip="Silence is recorded as silence – the audio always stays in sync with the picture.">
+                        c:Super.Caption="{l:T 'System Audio Level'}"
+                        c:Super.Description="{l:T 'Everything you hear on this PC (videos, notifications, app sounds) is recorded. The bar shows the current level.'}"
+                        c:Super.Tip="{l:T 'Silence is recorded as silence – the audio always stays in sync with the picture.'}">
                 <TextBlock Text="&#xE767;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                 <Grid Width="6" Height="24" Margin="5,0,0,0">
                     <Border Background="#33FFFFFF" CornerRadius="3"/>
@@ -38,9 +39,9 @@
             </StackPanel>
             <StackPanel x:Name="MicMeterPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="Collapsed"
                         Background="Transparent"
-                        c:Super.Caption="Microphone Level"
-                        c:Super.Description="Your voice is recorded on its own audio track, so its volume can be adjusted separately in the editor."
-                        c:Super.Tip="If the bar stays empty while you speak, check the microphone selection in the recording options.">
+                        c:Super.Caption="{l:T 'Microphone Level'}"
+                        c:Super.Description="{l:T 'Your voice is recorded on its own audio track, so its volume can be adjusted separately in the editor.'}"
+                        c:Super.Tip="{l:T 'If the bar stays empty while you speak, check the microphone selection in the recording options.'}">
                 <TextBlock Text="&#xE720;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                 <Grid Width="6" Height="24" Margin="5,0,0,0">
                     <Border Background="#33FFFFFF" CornerRadius="3"/>
@@ -50,20 +51,20 @@
 
             <Border x:Name="CameraBadge" VerticalAlignment="Center" Margin="0,0,12,0" Padding="7,3" CornerRadius="4" Visibility="Collapsed"
                     Background="#332EC4B6"
-                    c:Super.Caption="Camera Is Recording"
-                    c:Super.Description="The camera is recorded into its own file. In the editor it appears on the camera track and is shown as a picture-in-picture overlay."
-                    c:Super.Tip="Position, size and visibility of the overlay can be changed at any time after recording.">
+                    c:Super.Caption="{l:T 'Camera Is Recording'}"
+                    c:Super.Description="{l:T 'The camera is recorded into its own file. In the editor it appears on the camera track and is shown as a picture-in-picture overlay.'}"
+                    c:Super.Tip="{l:T 'Position, size and visibility of the overlay can be changed at any time after recording.'}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE714;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource CameraTrackBrush}"/>
-                    <TextBlock Text="CAM" FontSize="11" FontWeight="SemiBold" Margin="5,0,0,0" Foreground="{StaticResource CameraTrackBrush}"/>
+                    <TextBlock Text="{l:T 'CAM'}" FontSize="11" FontWeight="SemiBold" Margin="5,0,0,0" Foreground="{StaticResource CameraTrackBrush}"/>
                 </StackPanel>
             </Border>
 
             <Button x:Name="MarkerButton" Style="{StaticResource ToolButton}" Click="Marker_Click" IsEnabled="False"
-                    c:Super.Caption="Set Chapter Marker"
-                    c:Super.Description="Marks the beginning of a new chapter at this moment. In the editor the markers appear in the time ruler and are exported as video chapters and as a YouTube chapter list."
-                    c:Super.Tip="Press it whenever you start a new step of your tutorial – you can rename the chapters later."
-                    c:Super.Shortcut="Ctrl+Shift+F8">
+                    c:Super.Caption="{l:T 'Set Chapter Marker'}"
+                    c:Super.Description="{l:T 'Marks the beginning of a new chapter at this moment. In the editor the markers appear in the time ruler and are exported as video chapters and as a YouTube chapter list.'}"
+                    c:Super.Tip="{l:T 'Press it whenever you start a new step of your tutorial – you can rename the chapters later.'}"
+                    c:Super.Shortcut="{l:T 'Ctrl+Shift+F8', Keys=True}">
                 <Grid>
                     <TextBlock Text="&#xE7C1;" Style="{StaticResource Icon}" FontSize="15"/>
                     <TextBlock x:Name="MarkerCount" FontSize="9" FontWeight="Bold" Foreground="White" Visibility="Collapsed"
@@ -71,22 +72,22 @@
                 </Grid>
             </Button>
             <Button x:Name="PauseButton" Style="{StaticResource ToolButton}" Click="Pause_Click" IsEnabled="False"
-                    c:Super.Caption="Pause / Resume"
-                    c:Super.Description="Pauses the recording. Resume whenever you are ready – nothing in between is recorded."
-                    c:Super.Tip="Every pause starts a new clip on the timeline, which makes it easy to rearrange the parts later."
-                    c:Super.Shortcut="Ctrl+Shift+F9">
+                    c:Super.Caption="{l:T 'Pause / Resume'}"
+                    c:Super.Description="{l:T 'Pauses the recording. Resume whenever you are ready – nothing in between is recorded.'}"
+                    c:Super.Tip="{l:T 'Every pause starts a new clip on the timeline, which makes it easy to rearrange the parts later.'}"
+                    c:Super.Shortcut="{l:T 'Ctrl+Shift+F9', Keys=True}">
                 <TextBlock x:Name="PauseGlyph" Text="&#xE769;" Style="{StaticResource Icon}" FontSize="16"/>
             </Button>
             <Button x:Name="StopButton" Style="{StaticResource ToolButton}" Click="Stop_Click" IsEnabled="False"
-                    c:Super.Caption="Stop Recording"
-                    c:Super.Description="Finishes the recording and opens it in the editor, where you can cut it, add transitions, texts and music."
-                    c:Super.Shortcut="Ctrl+Shift+F10">
+                    c:Super.Caption="{l:T 'Stop Recording'}"
+                    c:Super.Description="{l:T 'Finishes the recording and opens it in the editor, where you can cut it, add transitions, texts and music.'}"
+                    c:Super.Shortcut="{l:T 'Ctrl+Shift+F10', Keys=True}">
                 <Border Width="14" Height="14" CornerRadius="3" Background="{StaticResource RecordBrush}"/>
             </Button>
             <Button x:Name="DiscardButton" Style="{StaticResource ToolButton}" Click="Discard_Click"
-                    c:Super.Caption="Discard Recording"
-                    c:Super.Description="Stops and throws away everything recorded in this session."
-                    c:Super.Tip="Use this if you started too early – then simply record again.">
+                    c:Super.Caption="{l:T 'Discard Recording'}"
+                    c:Super.Description="{l:T 'Stops and throws away everything recorded in this session.'}"
+                    c:Super.Tip="{l:T 'Use this if you started too early – then simply record again.'}">
                 <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="15"/>
             </Button>
         </StackPanel>

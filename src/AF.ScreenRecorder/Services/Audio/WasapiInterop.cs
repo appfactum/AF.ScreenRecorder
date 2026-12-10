@@ -112,6 +112,6 @@ internal static class CoreAudio
 
     public static void Check(int hr, string what)
     {
-        if (hr < 0) throw new InvalidOperationException($"{what} failed (0x{hr:X8}).", Marshal.GetExceptionForHR(hr));
+        if (hr < 0) throw new InvalidOperationException(L.F("{0} failed (0x{1:X8}).", what, hr), Marshal.GetExceptionForHR(hr));
     }
 }

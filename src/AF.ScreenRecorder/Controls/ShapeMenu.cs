@@ -39,13 +39,13 @@ public static class ShapeMenu
             var kind = info.Kind;
             var mi = new MenuItem
             {
-                Header = info.Name,
+                Header = info.DisplayName,
                 Icon = Icon(info),
                 InputGestureText = info.Shortcut.Length > 0 ? "Alt+" + info.Shortcut : "",
             };
-            Super.SetCaption(mi, info.Name);
-            Super.SetDescription(mi, info.Description + " After choosing, drag in the preview to draw it.");
-            Super.SetTip(mi, info.Tip);
+            Super.SetCaption(mi, info.DisplayName);
+            Super.SetDescription(mi, info.DisplayDescription + L.T(" After choosing, drag in the preview to draw it."));
+            Super.SetTip(mi, info.DisplayTip);
             ToolTipService.SetPlacement(mi, System.Windows.Controls.Primitives.PlacementMode.Right);
             mi.Click += (_, _) => pick(kind);
             yield return mi;

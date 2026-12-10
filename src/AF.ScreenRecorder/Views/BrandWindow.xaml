@@ -1,25 +1,26 @@
 <Window x:Class="AF.ScreenRecorder.Views.BrandWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AF.ScreenRecorder"
         xmlns:c="clr-namespace:AF.ScreenRecorder.Controls"
-        Title="Brand Kit" Width="760" Height="640" MinWidth="640" MinHeight="480"
+        Title="{l:T 'Brand Kit'}" Width="760" Height="640" MinWidth="640" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResizeWithGrip"
         Background="{StaticResource Bg1Brush}" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource UiFont}" FontSize="13">
     <DockPanel>
         <Border DockPanel.Dock="Top" Background="{StaticResource Bg0Brush}" Padding="18,14">
             <StackPanel>
-                <TextBlock Text="Brand Kit" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="{l:T 'Brand Kit'}" FontSize="18" FontWeight="SemiBold"/>
                 <TextBlock Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
-                           Text="Your colours, font, logo and presenter data – used for intro, outro, lower thirds and the logo watermark. The kit is remembered for all projects."/>
+                           Text="{l:T 'Your colours, font, logo and presenter data – used for intro, outro, lower thirds and the logo watermark. The kit is remembered for all projects.'}"/>
             </StackPanel>
         </Border>
         <DockPanel DockPanel.Dock="Bottom" Margin="18,10,18,16" LastChildFill="False">
-            <Button DockPanel.Dock="Left" Content="Load kit…" Padding="12,5" Click="LoadKit_Click"
-                    c:Super.Caption="Load Brand Kit" c:Super.Description="Loads a brand kit from an .afbrand file." c:Super.Tip="Share kits within your team for a consistent look."/>
-            <Button DockPanel.Dock="Left" Content="Save kit as…" Padding="12,5" Margin="8,0,0,0" Click="SaveKit_Click"
-                    c:Super.Caption="Save Brand Kit" c:Super.Description="Saves this brand kit as an .afbrand file." c:Super.Tip="The logo is referenced by its path – keep the logo file with the kit."/>
-            <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource AccentButton}" Padding="18,5" IsDefault="True" IsCancel="True" Click="Close_Click"
-                    c:Super.Caption="Close" c:Super.Description="Saves the kit for all projects and closes the window." c:Super.Shortcut="Esc"/>
+            <Button DockPanel.Dock="Left" Content="{l:T 'Load kit…'}" Padding="12,5" Click="LoadKit_Click"
+                    c:Super.Caption="{l:T 'Load Brand Kit'}" c:Super.Description="{l:T 'Loads a brand kit from an .afbrand file.'}" c:Super.Tip="{l:T 'Share kits within your team for a consistent look.'}"/>
+            <Button DockPanel.Dock="Left" Content="{l:T 'Save kit as…'}" Padding="12,5" Margin="8,0,0,0" Click="SaveKit_Click"
+                    c:Super.Caption="{l:T 'Save Brand Kit'}" c:Super.Description="{l:T 'Saves this brand kit as an .afbrand file.'}" c:Super.Tip="{l:T 'The logo is referenced by its path – keep the logo file with the kit.'}"/>
+            <Button DockPanel.Dock="Right" Content="{l:T 'Close'}" Style="{StaticResource AccentButton}" Padding="18,5" IsDefault="True" IsCancel="True" Click="Close_Click"
+                    c:Super.Caption="{l:T 'Close'}" c:Super.Description="{l:T 'Saves the kit for all projects and closes the window.'}" c:Super.Shortcut="{l:T 'Esc', Keys=True}"/>
         </DockPanel>
         <Grid Margin="18,14,18,0">
             <Grid.ColumnDefinitions>
@@ -34,47 +35,47 @@
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Name'}" Style="{StaticResource FieldLabel}"/>
                         <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Padding="5,3"
-                                 c:Super.Caption="Brand Name" c:Super.Description="A name for this brand kit (e.g. your company or channel)." c:Super.Tip="Saved kits can be exchanged with colleagues as .afbrand files."/>
+                                 c:Super.Caption="{l:T 'Brand Name'}" c:Super.Description="{l:T 'A name for this brand kit (e.g. your company or channel).'}" c:Super.Tip="{l:T 'Saved kits can be exchanged with colleagues as .afbrand files.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Primary color" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Primary color'}" Style="{StaticResource FieldLabel}"/>
                         <c:ColorPicker Grid.Column="1" ColorHex="{Binding PrimaryColor, Mode=TwoWay}"
-                                       c:Super.Caption="Primary Color" c:Super.Description="Background of intro, outro and lower thirds." c:Super.Tip="Usually the main colour of your logo or channel."/>
+                                       c:Super.Caption="{l:T 'Primary Color'}" c:Super.Description="{l:T 'Background of intro, outro and lower thirds.'}" c:Super.Tip="{l:T 'Usually the main colour of your logo or channel.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Accent color" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Accent color'}" Style="{StaticResource FieldLabel}"/>
                         <c:ColorPicker Grid.Column="1" ColorHex="{Binding AccentColor, Mode=TwoWay}"
-                                       c:Super.Caption="Accent Color" c:Super.Description="Second colour, e.g. for the line under a lower third." c:Super.Tip="Pick a colour that contrasts well with the primary colour."/>
+                                       c:Super.Caption="{l:T 'Accent Color'}" c:Super.Description="{l:T 'Second colour, e.g. for the line under a lower third.'}" c:Super.Tip="{l:T 'Pick a colour that contrasts well with the primary colour.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Text color" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Text color'}" Style="{StaticResource FieldLabel}"/>
                         <c:ColorPicker Grid.Column="1" ColorHex="{Binding TextColor, Mode=TwoWay}"
-                                       c:Super.Caption="Text Color" c:Super.Description="Colour of all texts created from the brand kit." c:Super.Tip="White or a very light colour on dark backgrounds."/>
+                                       c:Super.Caption="{l:T 'Text Color'}" c:Super.Description="{l:T 'Colour of all texts created from the brand kit.'}" c:Super.Tip="{l:T 'White or a very light colour on dark backgrounds.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Font" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Font'}" Style="{StaticResource FieldLabel}"/>
                         <ComboBox x:Name="FontBox" Grid.Column="1" IsEditable="True" Text="{Binding FontFamily, UpdateSourceTrigger=PropertyChanged}"
                                   ItemTemplate="{StaticResource FontItemTemplate}" VirtualizingPanel.IsVirtualizing="True"
-                                  c:Super.Caption="Brand Font" c:Super.Description="Font of the titles, lower thirds and – with 'Apply to all texts' – of every text box."
-                                  c:Super.Tip="Only fonts installed on this computer are available. Export works with every installed font."/>
+                                  c:Super.Caption="{l:T 'Brand Font'}" c:Super.Description="{l:T 'Font of the titles, lower thirds and – with \'Apply to all texts\' – of every text box.'}"
+                                  c:Super.Tip="{l:T 'Only fonts installed on this computer are available. Export works with every installed font.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
@@ -82,20 +83,20 @@
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="" Style="{StaticResource FieldLabel}"/>
-                        <CheckBox Grid.Column="1" Content="Bold" IsChecked="{Binding Bold}"
-                                  c:Super.Caption="Bold Text" c:Super.Description="Uses the bold weight of the brand font." c:Super.Tip="Bold titles are easier to read in small video players."/>
+                        <CheckBox Grid.Column="1" Content="{l:T 'Bold'}" IsChecked="{Binding Bold}"
+                                  c:Super.Caption="{l:T 'Bold Text'}" c:Super.Description="{l:T 'Uses the bold weight of the brand font.'}" c:Super.Tip="{l:T 'Bold titles are easier to read in small video players.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Logo" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Logo'}" Style="{StaticResource FieldLabel}"/>
                         <DockPanel Grid.Column="1">
-                            <Button DockPanel.Dock="Right" Content="Browse…" Padding="10,3" Margin="6,0,0,0" Click="BrowseLogo_Click"
-                                    c:Super.Caption="Choose Logo" c:Super.Description="Selects a picture file (PNG with transparency works best)." c:Super.Tip="A square or wide logo of at least 512 pixels looks sharp in Full HD."/>
+                            <Button DockPanel.Dock="Right" Content="{l:T 'Browse…'}" Padding="10,3" Margin="6,0,0,0" Click="BrowseLogo_Click"
+                                    c:Super.Caption="{l:T 'Choose Logo'}" c:Super.Description="{l:T 'Selects a picture file (PNG with transparency works best).'}" c:Super.Tip="{l:T 'A square or wide logo of at least 512 pixels looks sharp in Full HD.'}"/>
                             <TextBox Text="{Binding LogoPath, UpdateSourceTrigger=PropertyChanged}" Padding="5,3"
-                                     c:Super.Caption="Logo File" c:Super.Description="Picture used in the intro and as watermark." c:Super.Tip="Leave it empty if you have no logo."/>
+                                     c:Super.Caption="{l:T 'Logo File'}" c:Super.Description="{l:T 'Picture used in the intro and as watermark.'}" c:Super.Tip="{l:T 'Leave it empty if you have no logo.'}"/>
                         </DockPanel>
                     </Grid>
                     <Grid Margin="0,0,0,8">
@@ -103,69 +104,69 @@
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Presenter" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Presenter'}" Style="{StaticResource FieldLabel}"/>
                         <TextBox Grid.Column="1" Text="{Binding PresenterName, UpdateSourceTrigger=PropertyChanged}" Padding="5,3"
-                                 c:Super.Caption="Presenter Name" c:Super.Description="Your name – shown in the lower third and the intro." c:Super.Tip="Leave it empty to skip it."/>
+                                 c:Super.Caption="{l:T 'Presenter Name'}" c:Super.Description="{l:T 'Your name – shown in the lower third and the intro.'}" c:Super.Tip="{l:T 'Leave it empty to skip it.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Role" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Role'}" Style="{StaticResource FieldLabel}"/>
                         <TextBox Grid.Column="1" Text="{Binding PresenterRole, UpdateSourceTrigger=PropertyChanged}" Padding="5,3"
-                                 c:Super.Caption="Presenter Role" c:Super.Description="Your role or title, e.g. &#x27;Software trainer&#x27;." c:Super.Tip="Second line of the lower third."/>
+                                 c:Super.Caption="{l:T 'Presenter Role'}" c:Super.Description="{l:T 'Your role or title, e.g. \'Software trainer\'.'}" c:Super.Tip="{l:T 'Second line of the lower third.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Website" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Website'}" Style="{StaticResource FieldLabel}"/>
                         <TextBox Grid.Column="1" Text="{Binding Website, UpdateSourceTrigger=PropertyChanged}" Padding="5,3"
-                                 c:Super.Caption="Website" c:Super.Description="Shown in the outro (e.g. your channel or company website)." c:Super.Tip="Short addresses look best: &#x27;example.com/tutorials&#x27;."/>
+                                 c:Super.Caption="{l:T 'Website'}" c:Super.Description="{l:T 'Shown in the outro (e.g. your channel or company website).'}" c:Super.Tip="{l:T 'Short addresses look best: \'example.com/tutorials\'.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Intro title" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Intro title'}" Style="{StaticResource FieldLabel}"/>
                         <TextBox Grid.Column="1" Text="{Binding IntroTitle, UpdateSourceTrigger=PropertyChanged}" Padding="5,3"
-                                 c:Super.Caption="Intro Title" c:Super.Description="Big title of the intro clip." c:Super.Tip="Empty = the name of the project file."/>
+                                 c:Super.Caption="{l:T 'Intro Title'}" c:Super.Description="{l:T 'Big title of the intro clip.'}" c:Super.Tip="{l:T 'Empty = the name of the project file.'}"/>
                     </Grid>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Outro title" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{l:T 'Outro title'}" Style="{StaticResource FieldLabel}"/>
                         <TextBox Grid.Column="1" Text="{Binding OutroTitle, UpdateSourceTrigger=PropertyChanged}" Padding="5,3"
-                                 c:Super.Caption="Outro Title" c:Super.Description="Big title of the outro clip." c:Super.Tip="E.g. &#x27;Thanks for watching!&#x27; or &#x27;Questions? Write to us.&#x27;"/>
+                                 c:Super.Caption="{l:T 'Outro Title'}" c:Super.Description="{l:T 'Big title of the outro clip.'}" c:Super.Tip="{l:T 'E.g. \'Thanks for watching!\' or \'Questions? Write to us.\''}"/>
                     </Grid>
                 </StackPanel>
             </ScrollViewer>
             <StackPanel Grid.Column="2">
-                <TextBlock Text="USE IN THIS PROJECT" Style="{StaticResource SectionHeader}" Margin="0,0,0,10"/>
+                <TextBlock Text="{l:T 'USE IN THIS PROJECT'}" Style="{StaticResource SectionHeader}" Margin="0,0,0,10"/>
                     <Button Click="Intro_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" Margin="0,0,0,6"
-                            c:Super.Caption="Insert Intro" c:Super.Description="Puts a 4-second title clip in the primary colour at the beginning: logo, intro title and presenter. Everything else moves back by 4 seconds." c:Super.Tip="Edit the texts afterwards like any other text box.">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="Insert intro at the start"/></StackPanel>
+                            c:Super.Caption="{l:T 'Insert Intro'}" c:Super.Description="{l:T 'Puts a 4-second title clip in the primary colour at the beginning: logo, intro title and presenter. Everything else moves back by 4 seconds.'}" c:Super.Tip="{l:T 'Edit the texts afterwards like any other text box.'}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Insert intro at the start'}"/></StackPanel>
                     </Button>
                     <Button Click="Outro_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" Margin="0,0,0,6"
-                            c:Super.Caption="Insert Outro" c:Super.Description="Adds a 4-second closing clip in the primary colour with the outro title and your website." c:Super.Tip="A good place for a call to action.">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="Insert outro at the end"/></StackPanel>
+                            c:Super.Caption="{l:T 'Insert Outro'}" c:Super.Description="{l:T 'Adds a 4-second closing clip in the primary colour with the outro title and your website.'}" c:Super.Tip="{l:T 'A good place for a call to action.'}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Insert outro at the end'}"/></StackPanel>
                     </Button>
                     <Button Click="LowerThird_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" Margin="0,0,0,6"
-                            c:Super.Caption="Insert Lower Third" c:Super.Description="Shows name and role of the presenter for 5 seconds at the bottom left, starting at the playhead." c:Super.Tip="Classic for the first seconds in which the presenter is visible.">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="Lower third at the playhead"/></StackPanel>
+                            c:Super.Caption="{l:T 'Insert Lower Third'}" c:Super.Description="{l:T 'Shows name and role of the presenter for 5 seconds at the bottom left, starting at the playhead.'}" c:Super.Tip="{l:T 'Classic for the first seconds in which the presenter is visible.'}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Lower third at the playhead'}"/></StackPanel>
                     </Button>
                     <Button Click="Watermark_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" Margin="0,0,0,6"
-                            c:Super.Caption="Add Logo Watermark" c:Super.Description="Puts your logo in the top right corner for the whole length of the video, slightly transparent." c:Super.Tip="It is an Image shape on the shape track – move, resize or shorten it like any other shape.">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B9;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="Logo watermark (whole video)"/></StackPanel>
+                            c:Super.Caption="{l:T 'Add Logo Watermark'}" c:Super.Description="{l:T 'Puts your logo in the top right corner for the whole length of the video, slightly transparent.'}" c:Super.Tip="{l:T 'It is an Image shape on the shape track – move, resize or shorten it like any other shape.'}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B9;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Logo watermark (whole video)'}"/></StackPanel>
                     </Button>
                     <Button Click="ApplyTexts_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" Margin="0,0,0,6"
-                            c:Super.Caption="Apply Brand to Texts" c:Super.Description="Gives every text box the brand font and text colour; new text boxes start with it too." c:Super.Tip="Background colours of the text boxes are kept.">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8D2;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="Apply font and colours to all texts"/></StackPanel>
+                            c:Super.Caption="{l:T 'Apply Brand to Texts'}" c:Super.Description="{l:T 'Gives every text box the brand font and text colour; new text boxes start with it too.'}" c:Super.Tip="{l:T 'Background colours of the text boxes are kept.'}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8D2;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Apply font and colours to all texts'}"/></StackPanel>
                     </Button>
                 <TextBlock x:Name="StatusLine" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,8,0,0"/>
             </StackPanel>

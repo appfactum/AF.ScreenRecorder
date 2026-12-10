@@ -1,8 +1,9 @@
 <Window x:Class="AF.ScreenRecorder.Views.AboutWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AF.ScreenRecorder"
         xmlns:c="clr-namespace:AF.ScreenRecorder.Controls"
-        Title="About AF.SCREENRECORDER"
+        Title="{l:T 'About AF.SCREENRECORDER'}"
         Width="600" Height="500" ResizeMode="NoResize" WindowStyle="None"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True"
         Background="{StaticResource Bg1Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
@@ -64,7 +65,7 @@
 
             <Button Style="{StaticResource ToolButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0"
                     Click="Close_Click"
-                    c:Super.Caption="Close" c:Super.Description="Closes the information window." c:Super.Shortcut="Esc">
+                    c:Super.Caption="{l:T 'Close'}" c:Super.Description="{l:T 'Closes the information window.'}" c:Super.Shortcut="{l:T 'Esc', Keys=True}">
                 <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="12"/>
             </Button>
 
@@ -85,53 +86,53 @@
                             <TranslateTransform x:Name="ScrollShift"/>
                         </StackPanel.RenderTransform>
 
-                        <TextBlock Text="Record your screen.&#x0a;Explain it clearly.&#x0a;Share it." Style="{StaticResource CreditBody}"
+                        <TextBlock Text="{l:T 'Record your screen.&#x0a;Explain it clearly.&#x0a;Share it.'}" Style="{StaticResource CreditBody}"
                                    FontSize="18" LineHeight="27" Foreground="White" FontWeight="SemiBold" Margin="0,8,0,0"/>
 
-                        <TextBlock Text="HIGHLIGHTS" Style="{StaticResource CreditHead}"/>
-                        <TextBlock Text="Record any area" Style="{StaticResource CreditTitle}" Margin="0,0,0,2"/>
-                        <TextBlock Text="a window, a region or the whole screen – on any monitor" Style="{StaticResource CreditBody}"/>
-                        <TextBlock Text="System audio and microphone" Style="{StaticResource CreditTitle}"/>
-                        <TextBlock Text="recorded on separate tracks, perfectly in sync" Style="{StaticResource CreditBody}"/>
-                        <TextBlock Text="You in the picture" Style="{StaticResource CreditTitle}"/>
-                        <TextBlock Text="your camera as picture-in-picture – placed, sized and shown exactly where you want" Style="{StaticResource CreditBody}"/>
-                        <TextBlock Text="Every click visible" Style="{StaticResource CreditTitle}"/>
-                        <TextBlock Text="color-coded rings for left, double and right clicks" Style="{StaticResource CreditBody}"/>
-                        <TextBlock Text="Step by step" Style="{StaticResource CreditTitle}"/>
-                        <TextBlock Text="record several takes in exactly the same area" Style="{StaticResource CreditBody}"/>
-                        <TextBlock Text="Edit on a timeline" Style="{StaticResource CreditTitle}"/>
-                        <TextBlock Text="cut, rearrange and blend clips with 19 transitions" Style="{StaticResource CreditBody}"/>
-                        <TextBlock Text="Text boxes that always fit" Style="{StaticResource CreditTitle}"/>
-                        <TextBlock Text="the font size is chosen automatically" Style="{StaticResource CreditBody}"/>
-                        <TextBlock Text="Arrows, shapes and spotlights" Style="{StaticResource CreditTitle}"/>
-                        <TextBlock Text="point out exactly what matters" Style="{StaticResource CreditBody}"/>
-                        <TextBlock Text="Background music" Style="{StaticResource CreditTitle}"/>
-                        <TextBlock Text="import MP3 files with fades and volume control" Style="{StaticResource CreditBody}"/>
-                        <TextBlock Text="Export in one click" Style="{StaticResource CreditTitle}"/>
-                        <TextBlock Text="MP4 for every player – or any frame as PNG" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'HIGHLIGHTS'}" Style="{StaticResource CreditHead}"/>
+                        <TextBlock Text="{l:T 'Record any area'}" Style="{StaticResource CreditTitle}" Margin="0,0,0,2"/>
+                        <TextBlock Text="{l:T 'a window, a region or the whole screen – on any monitor'}" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'System audio and microphone'}" Style="{StaticResource CreditTitle}"/>
+                        <TextBlock Text="{l:T 'recorded on separate tracks, perfectly in sync'}" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'You in the picture'}" Style="{StaticResource CreditTitle}"/>
+                        <TextBlock Text="{l:T 'your camera as picture-in-picture – placed, sized and shown exactly where you want'}" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'Every click visible'}" Style="{StaticResource CreditTitle}"/>
+                        <TextBlock Text="{l:T 'color-coded rings for left, double and right clicks'}" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'Step by step'}" Style="{StaticResource CreditTitle}"/>
+                        <TextBlock Text="{l:T 'record several takes in exactly the same area'}" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'Edit on a timeline'}" Style="{StaticResource CreditTitle}"/>
+                        <TextBlock Text="{l:T 'cut, rearrange and blend clips with 19 transitions'}" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'Text boxes that always fit'}" Style="{StaticResource CreditTitle}"/>
+                        <TextBlock Text="{l:T 'the font size is chosen automatically'}" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'Arrows, shapes and spotlights'}" Style="{StaticResource CreditTitle}"/>
+                        <TextBlock Text="{l:T 'point out exactly what matters'}" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'Background music'}" Style="{StaticResource CreditTitle}"/>
+                        <TextBlock Text="{l:T 'import MP3 files with fades and volume control'}" Style="{StaticResource CreditBody}"/>
+                        <TextBlock Text="{l:T 'Export in one click'}" Style="{StaticResource CreditTitle}"/>
+                        <TextBlock Text="{l:T 'MP4 for every player – or any frame as PNG'}" Style="{StaticResource CreditBody}"/>
 
-                        <TextBlock Text="FREEWARE &amp; OPEN SOURCE" Style="{StaticResource CreditHead}"/>
+                        <TextBlock Text="{l:T 'FREEWARE &amp; OPEN SOURCE'}" Style="{StaticResource CreditHead}"/>
                         <TextBlock Style="{StaticResource CreditBody}"
-                                   Text="AF.SCREENRECORDER is freeware and open source software.&#x0a;No ads, no watermarks, no subscription.&#x0a;The source code is open – learn from it, improve it, share it."/>
+                                   Text="{l:T 'AF.SCREENRECORDER is freeware and open source software.&#x0a;No ads, no watermarks, no subscription.&#x0a;The source code is open – learn from it, improve it, share it.'}"/>
 
-                        <TextBlock Text="AI BACKGROUND" Style="{StaticResource CreditHead}"/>
+                        <TextBlock Text="{l:T 'AI BACKGROUND'}" Style="{StaticResource CreditHead}"/>
                         <TextBlock Style="{StaticResource CreditBody}"
-                                   Text="The camera background is separated with Robust Video Matting by Shanchuan Lin, Linjie Yang, Imran Saleemi and Soumyadip Sengupta (ByteDance / University of Washington), run by ONNX Runtime (Microsoft).&#x0a;The model is licensed under the GPL-3.0 and downloaded on first use."/>
+                                   Text="{l:T 'The camera background is separated with Robust Video Matting by Shanchuan Lin, Linjie Yang, Imran Saleemi and Soumyadip Sengupta (ByteDance / University of Washington), run by ONNX Runtime (Microsoft).&#x0a;The model is licensed under the GPL-3.0 and downloaded on first use.'}"/>
 
-                        <TextBlock Text="POWERED BY FFMPEG" Style="{StaticResource CreditHead}"/>
+                        <TextBlock Text="{l:T 'POWERED BY FFMPEG'}" Style="{StaticResource CreditHead}"/>
                         <TextBlock Style="{StaticResource CreditBody}"
-                                   Text="Recording, preview and export are powered by FFmpeg – the outstanding open source multimedia framework."/>
+                                   Text="{l:T 'Recording, preview and export are powered by FFmpeg – the outstanding open source multimedia framework.'}"/>
                         <TextBlock Style="{StaticResource CreditTitle}" Margin="0,14,0,0"
-                                   Text="A big thank you to the FFmpeg developers and all contributors for their amazing work!"/>
-                        <TextBlock Style="{StaticResource CreditBody}" Margin="0,10,0,0" Foreground="{StaticResource AccentLightBrush}" Text="ffmpeg.org"/>
+                                   Text="{l:T 'A big thank you to the FFmpeg developers and all contributors for their amazing work!'}"/>
+                        <TextBlock Style="{StaticResource CreditBody}" Margin="0,10,0,0" Foreground="{StaticResource AccentLightBrush}" Text="{l:T 'ffmpeg.org'}"/>
                         <TextBlock Style="{StaticResource CreditBody}" FontSize="12.5" Margin="0,10,0,0" Foreground="{StaticResource TextDimBrush}"
-                                   Text="FFmpeg is licensed under the LGPL / GPL.&#x0a;Its license text is installed together with this program."/>
+                                   Text="{l:T 'FFmpeg is licensed under the LGPL / GPL.&#x0a;Its license text is installed together with this program.'}"/>
 
-                        <TextBlock Text="BUILT WITH" Style="{StaticResource CreditHead}"/>
-                        <TextBlock Style="{StaticResource CreditBody}" Text=".NET 10 · WPF&#x0a;Windows Audio Session API&#x0a;Inno Setup"/>
+                        <TextBlock Text="{l:T 'BUILT WITH'}" Style="{StaticResource CreditHead}"/>
+                        <TextBlock Style="{StaticResource CreditBody}" Text="{l:T '.NET 10 · WPF&#x0a;Windows Audio Session API&#x0a;Inno Setup'}"/>
 
                         <TextBlock x:Name="CopyrightText" Style="{StaticResource CreditBody}" Margin="0,40,0,0" Foreground="{StaticResource TextDimBrush}"/>
-                        <TextBlock Text="Thank you for using AF.DVR!" Style="{StaticResource CreditTitle}" FontSize="17" Margin="0,18,0,24"/>
+                        <TextBlock Text="{l:T 'Thank you for using AF.DVR!'}" Style="{StaticResource CreditTitle}" FontSize="17" Margin="0,18,0,24"/>
                     </StackPanel>
                 </Canvas>
             </Border>
@@ -139,14 +140,14 @@
             <!-- footer -->
             <DockPanel Grid.Row="2" Margin="18,10,18,16" LastChildFill="False">
                 <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="11.5" Foreground="{StaticResource HintTextBrush}"
-                           Text="Hover to pause"/>
-                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="Close" Padding="18,6" Click="Close_Click"
+                           Text="{l:T 'Hover to pause'}"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="{l:T 'Close'}" Padding="18,6" Click="Close_Click"
                         IsDefault="True" IsCancel="True"
-                        c:Super.Caption="Close" c:Super.Description="Closes the information window." c:Super.Shortcut="Esc"/>
+                        c:Super.Caption="{l:T 'Close'}" c:Super.Description="{l:T 'Closes the information window.'}" c:Super.Shortcut="{l:T 'Esc', Keys=True}"/>
                 <Button DockPanel.Dock="Right" Margin="0,0,8,0" Padding="12,6" Click="Ffmpeg_Click"
-                        c:Super.Caption="Visit ffmpeg.org"
-                        c:Super.Description="Opens the website of the FFmpeg project in your web browser."
-                        c:Super.Tip="FFmpeg does the heavy lifting behind recording, preview and export.">
+                        c:Super.Caption="{l:T 'Visit ffmpeg.org'}"
+                        c:Super.Description="{l:T 'Opens the website of the FFmpeg project in your web browser.'}"
+                        c:Super.Tip="{l:T 'FFmpeg does the heavy lifting behind recording, preview and export.'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE774;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,6,0"/>
                         <TextBlock Text="FFmpeg"/>

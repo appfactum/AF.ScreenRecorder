@@ -203,11 +203,11 @@ public sealed class CursorTrack
 public sealed class ChapterMarker : ObservableObject
 {
     private double _time;
-    private string _title = "Chapter";
+    private string _title = L.T("Chapter");
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public double Time { get => _time; set => Set(ref _time, Math.Round(Math.Max(0, value), 3)); }
-    public string Title { get => _title; set => Set(ref _title, string.IsNullOrWhiteSpace(value) ? "Chapter" : value.Trim()); }
+    public string Title { get => _title; set => Set(ref _title, string.IsNullOrWhiteSpace(value) ? L.T("Chapter") : value.Trim()); }
 }
 
 public static class ChapterMath
@@ -223,7 +223,7 @@ public static class ChapterMath
     {
         var list = p.Markers.Where(m => m.Time < total - 0.5).OrderBy(m => m.Time).Select(m => (m.Time, m.Title)).ToList();
         if (list.Count == 0) return new();
-        if (list[0].Time > 0.5) list.Insert(0, (0, "Intro"));
+        if (list[0].Time > 0.5) list.Insert(0, (0, L.T("Intro")));
         else list[0] = (0, list[0].Title);
         var result = new List<(double, double, string)>();
         for (int i = 0; i < list.Count; i++)
@@ -238,8 +238,8 @@ public static class ChapterMath
         var sb = new StringBuilder();
         foreach (var c in ch) sb.Append(Stamp(c.Start)).Append(' ').AppendLine(c.Title);
         string? warning = null;
-        if (ch.Count is > 0 and < 3) warning = "YouTube shows chapters only from 3 chapters on.";
-        else if (ch.Any(c => c.End - c.Start < 10)) warning = "YouTube needs every chapter to be at least 10 seconds long.";
+        if (ch.Count is > 0 and < 3) warning = L.T("YouTube shows chapters only from 3 chapters on.");
+        else if (ch.Any(c => c.End - c.Start < 10)) warning = L.T("YouTube needs every chapter to be at least 10 seconds long.");
         return (sb.ToString(), warning);
     }
 
@@ -278,7 +278,7 @@ public sealed class BrandKit
     public string PresenterRole { get; set; } = "";
     public string Website { get; set; } = "";
     public string IntroTitle { get; set; } = "";
-    public string OutroTitle { get; set; } = "Thanks for watching!";
+    public string OutroTitle { get; set; } = L.T("Thanks for watching!");
 
     public BrandKit Clone() => System.Text.Json.JsonSerializer.Deserialize<BrandKit>(
         System.Text.Json.JsonSerializer.Serialize(this, Project.JsonOptions), Project.JsonOptions)!;

@@ -1,8 +1,9 @@
 <Window x:Class="AF.ScreenRecorder.Views.ExportWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AF.ScreenRecorder"
         xmlns:c="clr-namespace:AF.ScreenRecorder.Controls"
-        Title="Export Video" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        Title="{l:T 'Export Video'}" Width="520" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{StaticResource Bg1Brush}" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource UiFont}" FontSize="13">
     <StackPanel Margin="24,20,24,20">
@@ -11,13 +12,13 @@
                 <TextBlock Text="&#xEDE1;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentLightBrush}" FontSize="17"/>
             </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Export Video" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="{l:T 'Export Video'}" FontSize="18" FontWeight="SemiBold"/>
                 <TextBlock x:Name="SummaryText" Foreground="{StaticResource TextDimBrush}" FontSize="12"/>
             </StackPanel>
         </StackPanel>
 
         <StackPanel x:Name="SettingsPanel">
-            <TextBlock Text="OUTPUT FOLDER" Style="{StaticResource SectionHeader}"/>
+            <TextBlock Text="{l:T 'OUTPUT FOLDER'}" Style="{StaticResource SectionHeader}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/>
@@ -26,46 +27,46 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="FolderBox" LostKeyboardFocus="FolderBox_LostFocus"
-                         c:Super.Caption="Output Folder"
-                         c:Super.Description="The folder in which the exported video is saved. The program remembers it for the next export."
-                         c:Super.Tip="You can also type or paste a path – a folder that doesn't exist yet is created."/>
+                         c:Super.Caption="{l:T 'Output Folder'}"
+                         c:Super.Description="{l:T 'The folder in which the exported video is saved. The program remembers it for the next export.'}"
+                         c:Super.Tip="{l:T 'You can also type or paste a path – a folder that doesn\'t exist yet is created.'}"/>
                 <Button Grid.Column="1" Margin="8,0,0,0" Click="ChooseFolder_Click"
-                        c:Super.Caption="Choose Folder"
-                        c:Super.Description="Opens a folder dialog to select where the video is saved."
-                        c:Super.Tip="The chosen folder is used again automatically next time.">
+                        c:Super.Caption="{l:T 'Choose Folder'}"
+                        c:Super.Description="{l:T 'Opens a folder dialog to select where the video is saved.'}"
+                        c:Super.Tip="{l:T 'The chosen folder is used again automatically next time.'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE8DA;" Style="{StaticResource Icon}" Margin="0,0,6,0"/>
-                        <TextBlock Text="Choose…"/>
+                        <TextBlock Text="{l:T 'Choose…'}"/>
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="2" Style="{StaticResource ToolButton}" Margin="4,0,0,0" Click="ShowFolder_Click"
-                        c:Super.Caption="Open Folder in Explorer"
-                        c:Super.Description="Shows the output folder in Windows Explorer."
-                        c:Super.Tip="Handy to check which videos are already there.">
+                        c:Super.Caption="{l:T 'Open Folder in Explorer'}"
+                        c:Super.Description="{l:T 'Shows the output folder in Windows Explorer.'}"
+                        c:Super.Tip="{l:T 'Handy to check which videos are already there.'}">
                     <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}"/>
                 </Button>
                 <Button Grid.Column="3" Style="{StaticResource ToolButton}" Click="DefaultFolder_Click"
-                        c:Super.Caption="Use 'Videos' Folder"
-                        c:Super.Description="Resets the output folder to your Windows 'Videos' folder (the default)."
-                        c:Super.Tip="Your choice is remembered – use this to go back to the default.">
+                        c:Super.Caption="{l:T 'Use \'Videos\' Folder'}"
+                        c:Super.Description="{l:T 'Resets the output folder to your Windows \'Videos\' folder (the default).'}"
+                        c:Super.Tip="{l:T 'Your choice is remembered – use this to go back to the default.'}">
                     <TextBlock Text="&#xE80F;" Style="{StaticResource Icon}"/>
                 </Button>
             </Grid>
 
-            <TextBlock Text="FILE NAME" Style="{StaticResource SectionHeader}"/>
+            <TextBlock Text="{l:T 'FILE NAME'}" Style="{StaticResource SectionHeader}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="NameBox"
-                         c:Super.Caption="File Name"
-                         c:Super.Description="Name of the exported video file. The extension .mp4 is added automatically."
-                         c:Super.Tip="If a file with this name already exists in the folder, you are asked before it is overwritten."/>
-                <TextBlock Grid.Column="1" Text=".mp4" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextDimBrush}"/>
+                         c:Super.Caption="{l:T 'File Name'}"
+                         c:Super.Description="{l:T 'Name of the exported video file. The extension .mp4 is added automatically.'}"
+                         c:Super.Tip="{l:T 'If a file with this name already exists in the folder, you are asked before it is overwritten.'}"/>
+                <TextBlock Grid.Column="1" Text="{l:T '.mp4'}" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextDimBrush}"/>
             </Grid>
 
-            <TextBlock Text="QUALITY" Style="{StaticResource SectionHeader}"/>
+            <TextBlock Text="{l:T 'QUALITY'}" Style="{StaticResource SectionHeader}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/>
@@ -73,18 +74,18 @@
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
                 <ComboBox x:Name="QualityBox"
-                          c:Super.Caption="Quality" c:Super.Description="Higher quality means sharper text and a larger file."
-                          c:Super.Tip="'High' keeps small UI text crisp – recommended for screen recordings."/>
+                          c:Super.Caption="{l:T 'Quality'}" c:Super.Description="{l:T 'Higher quality means sharper text and a larger file.'}"
+                          c:Super.Tip="{l:T '\'High\' keeps small UI text crisp – recommended for screen recordings.'}"/>
                 <ComboBox x:Name="ResolutionBox" Grid.Column="2"
-                          c:Super.Caption="Resolution" c:Super.Description="Size of the exported video. Smaller sizes produce smaller files; the aspect ratio is always kept."
-                          c:Super.Tip="'Original' renders text boxes and screen content pixel-perfect."/>
+                          c:Super.Caption="{l:T 'Resolution'}" c:Super.Description="{l:T 'Size of the exported video. Smaller sizes produce smaller files; the aspect ratio is always kept.'}"
+                          c:Super.Tip="{l:T '\'Original\' renders text boxes and screen content pixel-perfect.'}"/>
             </Grid>
         </StackPanel>
 
         <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,18,0,0">
             <DockPanel>
                 <TextBlock x:Name="PercentText" DockPanel.Dock="Right" FontFamily="Consolas"/>
-                <TextBlock x:Name="ProgressText" Text="Rendering…"/>
+                <TextBlock x:Name="ProgressText" Text="{l:T 'Rendering…'}"/>
             </DockPanel>
             <ProgressBar x:Name="RenderProgress" Height="8" Margin="0,8,0,0" Minimum="0" Maximum="1"
                          Foreground="{StaticResource AccentBrush}" Background="{StaticResource Bg3Brush}" BorderThickness="0"/>
@@ -100,15 +101,15 @@
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
-            <Button x:Name="OpenFolderButton" Content="Show in Folder" Margin="0,0,8,0" Visibility="Collapsed" Click="OpenFolder_Click"
-                    c:Super.Caption="Show in Folder" c:Super.Description="Opens Explorer with the exported file selected."/>
-            <Button x:Name="PlayButton" Content="Play Video" Margin="0,0,8,0" Visibility="Collapsed" Click="PlayVideo_Click"
-                    c:Super.Caption="Play Video" c:Super.Description="Opens the exported video in your default video player."/>
-            <Button x:Name="ExportButton" Style="{StaticResource AccentButton}" Content="Export" Margin="0,0,8,0" Padding="20,7" Click="Export_Click" IsDefault="True"
-                    c:Super.Caption="Start Export" c:Super.Description="Renders the video with all cuts, transitions, text boxes and music."
-                    c:Super.Tip="Rendering uses all CPU cores – other programs may feel slower meanwhile."/>
-            <Button x:Name="CloseButton" Content="Cancel" Padding="16,7" Click="Close_Click" IsCancel="True"
-                    c:Super.Caption="Cancel / Close" c:Super.Description="Stops a running export or closes this dialog."/>
+            <Button x:Name="OpenFolderButton" Content="{l:T 'Show in Folder'}" Margin="0,0,8,0" Visibility="Collapsed" Click="OpenFolder_Click"
+                    c:Super.Caption="{l:T 'Show in Folder'}" c:Super.Description="{l:T 'Opens Explorer with the exported file selected.'}"/>
+            <Button x:Name="PlayButton" Content="{l:T 'Play Video'}" Margin="0,0,8,0" Visibility="Collapsed" Click="PlayVideo_Click"
+                    c:Super.Caption="{l:T 'Play Video'}" c:Super.Description="{l:T 'Opens the exported video in your default video player.'}"/>
+            <Button x:Name="ExportButton" Style="{StaticResource AccentButton}" Content="{l:T 'Export'}" Margin="0,0,8,0" Padding="20,7" Click="Export_Click" IsDefault="True"
+                    c:Super.Caption="{l:T 'Start Export'}" c:Super.Description="{l:T 'Renders the video with all cuts, transitions, text boxes and music.'}"
+                    c:Super.Tip="{l:T 'Rendering uses all CPU cores – other programs may feel slower meanwhile.'}"/>
+            <Button x:Name="CloseButton" Content="{l:T 'Cancel'}" Padding="16,7" Click="Close_Click" IsCancel="True"
+                    c:Super.Caption="{l:T 'Cancel / Close'}" c:Super.Description="{l:T 'Stops a running export or closes this dialog.'}"/>
         </StackPanel>
     </StackPanel>
 </Window>

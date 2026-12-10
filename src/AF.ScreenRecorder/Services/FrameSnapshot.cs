@@ -21,7 +21,7 @@ public static class FrameSnapshot
         int W = Math.Max(2, p.OutputWidth), H = Math.Max(2, p.OutputHeight);
         var layout = TimelineMath.Layout(p.VideoClips);
         double videoEnd = TimelineMath.VideoDuration(layout);
-        if (videoEnd <= 0) throw new InvalidOperationException("There is no video at this position.");
+        if (videoEnd <= 0) throw new InvalidOperationException(L.T("There is no video at this position."));
         double t = Math.Clamp(time, 0, Math.Max(0, videoEnd - 0.001));
 
         // ---- 1) the video frame ----
@@ -36,7 +36,7 @@ public static class FrameSnapshot
         {
             // (black clip: nothing to draw below the annotations)
             var src = clip != null ? p.FindSource(clip.Clip.SourceId) : null;
-            if (src == null || !File.Exists(src.Path)) throw new FileNotFoundException("The source video of this clip is missing.");
+            if (src == null || !File.Exists(src.Path)) throw new FileNotFoundException(L.T("The source video of this clip is missing."));
             var frame = await grabber.GetFrameAsync(src.Path, srcTime, Math.Max(16, src.Width > 0 ? src.Width : W), ct);
             if (frame != null)
             {
@@ -181,7 +181,7 @@ public static class FrameSnapshot
         byte[] bytes;
         try { bytes = await Ffmpeg.RunForBytesAsync(args, ct); }
         finally { try { Directory.Delete(work, true); } catch { /* still in use */ } }
-        if (bytes.Length == 0) throw new InvalidOperationException("The transition frame could not be rendered.");
+        if (bytes.Length == 0) throw new InvalidOperationException(L.T("The transition frame could not be rendered."));
         var bmp = new BitmapImage();
         bmp.BeginInit();
         bmp.CacheOption = BitmapCacheOption.OnLoad;

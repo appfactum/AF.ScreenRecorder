@@ -163,7 +163,7 @@ public sealed class VoiceEnhancement : ObservableObject
     }
 
     /// <summary>Short description for the timeline badge / properties.</summary>
-    [JsonIgnore] public string Summary => !Enabled ? "Off" : Preset;
+    [JsonIgnore] public string Summary => L.T(!Enabled ? "Off" : Preset);
 
     // ---------------- presets ----------------
 

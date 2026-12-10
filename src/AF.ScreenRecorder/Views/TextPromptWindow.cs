@@ -30,7 +30,7 @@ public sealed class TextPromptWindow : Window
         var ok = new Button { Content = "OK", IsDefault = true, Padding = new Thickness(18, 5, 18, 5), Margin = new Thickness(0, 0, 8, 0) };
         ok.SetResourceReference(StyleProperty, "AccentButton");
         ok.Click += (_, _) => DialogResult = true;
-        var cancel = new Button { Content = "Cancel", IsCancel = true, Padding = new Thickness(14, 5, 14, 5) };
+        var cancel = new Button { Content = L.T("Cancel"), IsCancel = true, Padding = new Thickness(14, 5, 14, 5) };
         buttons.Children.Add(ok);
         buttons.Children.Add(cancel);
         panel.Children.Add(buttons);

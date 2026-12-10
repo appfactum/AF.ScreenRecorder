@@ -23,7 +23,13 @@ public enum ShapeKind
 
 public enum ShapeLineStyle { Solid, Dashed, Dotted }
 
-public sealed record ShapeInfo(ShapeKind Kind, string Name, string Description, string Tip, string Icon, bool IconFilled, string Shortcut);
+public sealed record ShapeInfo(ShapeKind Kind, string Name, string Description, string Tip, string Icon, bool IconFilled, string Shortcut)
+{
+    // texts follow the user interface language (the catalog keeps the English originals)
+    public string DisplayName => L.T(Name);
+    public string DisplayDescription => L.T(Description);
+    public string DisplayTip => L.T(Tip);
+}
 
 public static class ShapeCatalog
 {
@@ -159,7 +165,7 @@ public sealed class ShapeClip : ObservableObject
     [JsonIgnore] public bool IsSpotlight => Kind is ShapeKind.Spotlight or ShapeKind.SpotlightEllipse;
     [JsonIgnore] public bool SupportsFill => Kind is ShapeKind.Rectangle or ShapeKind.Ellipse;
     [JsonIgnore] public bool SupportsCorners => Kind is ShapeKind.Rectangle or ShapeKind.Spotlight;
-    [JsonIgnore] public string KindName => ShapeCatalog.Get(Kind).Name;
+    [JsonIgnore] public string KindName => ShapeCatalog.Get(Kind).DisplayName;
 
     /// <summary>Normalised bounding box (box shapes) – setters move / resize while keeping the other edges.</summary>
     [JsonIgnore]

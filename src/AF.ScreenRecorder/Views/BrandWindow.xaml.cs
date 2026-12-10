@@ -49,7 +49,7 @@ public partial class BrandWindow : Window
 
     private void BrowseLogo_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Filter = "Pictures (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp", Title = "Choose your logo" };
+        var dlg = new OpenFileDialog { Filter = L.T("Pictures (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp"), Title = L.T("Choose your logo") };
         if (dlg.ShowDialog(this) != true) return;
         _kit.LogoPath = dlg.FileName;
         DataContext = null;
@@ -58,23 +58,23 @@ public partial class BrandWindow : Window
 
     private void SaveKit_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new SaveFileDialog { Filter = "Brand kit (*.afbrand)|*.afbrand", FileName = _kit.Name + ".afbrand" };
+        var dlg = new SaveFileDialog { Filter = L.T("Brand kit (*.afbrand)|*.afbrand"), FileName = _kit.Name + ".afbrand" };
         if (dlg.ShowDialog(this) != true) return;
         File.WriteAllText(dlg.FileName, System.Text.Json.JsonSerializer.Serialize(_kit, Project.JsonOptions));
-        StatusLine.Text = "Brand kit saved.";
+        StatusLine.Text = L.T("Brand kit saved.");
     }
 
     private void LoadKit_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Filter = "Brand kit (*.afbrand)|*.afbrand" };
+        var dlg = new OpenFileDialog { Filter = L.T("Brand kit (*.afbrand)|*.afbrand") };
         if (dlg.ShowDialog(this) != true) return;
         try
         {
             _kit = System.Text.Json.JsonSerializer.Deserialize<BrandKit>(File.ReadAllText(dlg.FileName), Project.JsonOptions) ?? new BrandKit();
             DataContext = _kit;
-            StatusLine.Text = $"Brand kit '{_kit.Name}' loaded.";
+            StatusLine.Text = L.F("Brand kit '{0}' loaded.", _kit.Name);
         }
-        catch (Exception ex) { StatusLine.Text = "The file could not be read: " + ex.Message; }
+        catch (Exception ex) { StatusLine.Text = L.T("The file could not be read: ") + ex.Message; }
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => DialogResult = true;

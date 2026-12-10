@@ -128,7 +128,7 @@ internal sealed class ScreenColorPickerWindow : Window
         Left = monitor.Bounds.X; Top = monitor.Bounds.Y; Width = monitor.Bounds.Width; Height = monitor.Bounds.Height;
         Cursor = Cursors.Cross;
         Background = Brushes.Black;
-        Title = "Pick a color";
+        Title = L.T("Pick a color");
 
         // the part of the screenshot that belongs to this monitor
         var crop = new Int32Rect(monitor.Bounds.X - shot.Bounds.X, monitor.Bounds.Y - shot.Bounds.Y, monitor.Bounds.Width, monitor.Bounds.Height);
@@ -156,7 +156,7 @@ internal sealed class ScreenColorPickerWindow : Window
                     new Border { Width = lensSize, Height = lensSize, ClipToBounds = true, CornerRadius = new CornerRadius(6),
                                  Child = new Grid { Children = { _lensImage, crosshair } } },
                     new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0), Children = { _swatch, _hex } },
-                    new TextBlock { Text = "Click to pick · Esc to cancel", Foreground = new SolidColorBrush(Color.FromRgb(0x98, 0xA0, 0xAE)),
+                    new TextBlock { Text = L.T("Click to pick · Esc to cancel"), Foreground = new SolidColorBrush(Color.FromRgb(0x98, 0xA0, 0xAE)),
                                     FontSize = 11, Margin = new Thickness(0, 4, 0, 0) },
                 },
             },

@@ -41,6 +41,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- German user interface texts (English text → German text) -->
+    <EmbeddedResource Include="Resources\Strings.de.json" LogicalName="AF.ScreenRecorder.Resources.Strings.de.json" />
     <Resource Include="Assets\AppIcon.ico" />
     <Resource Include="Assets\AppLogo.png" />
     <Resource Include="Assets\AboutSide.png" />

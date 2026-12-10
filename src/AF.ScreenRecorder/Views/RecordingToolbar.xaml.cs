@@ -106,7 +106,7 @@ public partial class RecordingToolbar : Window
     {
         _recording = true;
         PauseButton.IsEnabled = StopButton.IsEnabled = MarkerButton.IsEnabled = true;
-        StateText.Text = "Recording";
+        StateText.Text = L.T("Recording");
         _timer.Start();
         BlinkDot(true);
         UpdateTime();
@@ -157,7 +157,7 @@ public partial class RecordingToolbar : Window
             {
                 await _recorder.StopSegmentAsync();
                 _recording = false;
-                StateText.Text = "Paused";
+                StateText.Text = L.T("Paused");
                 PauseGlyph.Text = "\uE768"; // play
                 Super_SetPausedTip(true);
                 BlinkDot(false);
@@ -167,7 +167,7 @@ public partial class RecordingToolbar : Window
             {
                 await _recorder.StartSegmentAsync();
                 _recording = true;
-                StateText.Text = "Recording";
+                StateText.Text = L.T("Recording");
                 PauseGlyph.Text = "\uE769"; // pause
                 Super_SetPausedTip(false);
                 BlinkDot(true);
@@ -182,13 +182,13 @@ public partial class RecordingToolbar : Window
     }
 
     private void Super_SetPausedTip(bool paused) =>
-        Controls.Super.SetCaption(PauseButton, paused ? "Resume Recording" : "Pause Recording");
+        Controls.Super.SetCaption(PauseButton, paused ? L.T("Resume Recording") : L.T("Pause Recording"));
 
     private async void Stop_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
         _busy = true;
-        StateText.Text = "Finishing…";
+        StateText.Text = L.T("Finishing…");
         PauseButton.IsEnabled = StopButton.IsEnabled = DiscardButton.IsEnabled = false;
         _timer.Stop();
         await _recorder.StopSegmentAsync();
@@ -199,7 +199,7 @@ public partial class RecordingToolbar : Window
     {
         if (_busy) return;
         if (_recorder.Segments.Count > 0 &&
-            MessageBox.Show(this, "Discard everything recorded in this session?", "Discard Recording",
+            MessageBox.Show(this, L.T("Discard everything recorded in this session?"), L.T("Discard Recording"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _busy = true;
         _timer.Stop();

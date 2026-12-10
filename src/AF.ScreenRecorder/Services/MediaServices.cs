@@ -48,7 +48,7 @@ public static partial class MediaProbe
             if (last != null) duration = ToSeconds(last);
         }
         if (!v.Success && !hasAudio)
-            throw new InvalidOperationException($"\"{Path.GetFileName(path)}\" is not a supported media file.");
+            throw new InvalidOperationException(L.F("\"{0}\" is not a supported media file.", Path.GetFileName(path)));
         return new MediaInfo(duration, w, h, v.Success, hasAudio, audioCount);
     }
 

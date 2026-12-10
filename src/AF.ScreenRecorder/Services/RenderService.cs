@@ -38,7 +38,7 @@ public static class RenderService
         try
         {
             double total = TimelineMath.OutputDuration(project);
-            if (total <= 0) throw new InvalidOperationException("The timeline is empty – there is nothing to render.");
+            if (total <= 0) throw new InvalidOperationException(L.T("The timeline is empty – there is nothing to render."));
 
             // 1) text boxes → PNG (must run on the UI thread because WPF renders them)
             var visibleTexts = project.TextClips.Where(t => t.Start < total && t.Duration > 0).OrderBy(t => t.Start).ToList();
@@ -302,8 +302,8 @@ public static class RenderService
         if (clip.IsBlack)
             return ["-f", "lavfi", "-t", F(duration), "-i",
                     $"color=c={FfColor(clip.Color)}:s={Math.Max(2, width)}x{Math.Max(2, height)}:r={Math.Max(1, project.Fps)}"];
-        var src = project.FindSource(clip.SourceId) ?? throw new InvalidOperationException("A clip references a missing source file.");
-        if (!File.Exists(src.Path)) throw new FileNotFoundException("Source video not found: " + src.Path);
+        var src = project.FindSource(clip.SourceId) ?? throw new InvalidOperationException(L.T("A clip references a missing source file."));
+        if (!File.Exists(src.Path)) throw new FileNotFoundException(L.T("Source video not found: ") + src.Path);
         return ["-ss", F(from), "-t", F(duration), "-i", src.Path];
     }
 
@@ -337,7 +337,7 @@ public static class RenderService
             clipInputs[i] = input;
             // black clips have no file: an empty source (no audio streams → silence in the clip sound chain)
             clipSources[i] = l.Clip.IsBlack ? new MediaSource { Width = W, Height = H }
-                : project.FindSource(l.Clip.SourceId) ?? throw new InvalidOperationException("A clip references a missing source file.");
+                : project.FindSource(l.Clip.SourceId) ?? throw new InvalidOperationException(L.T("A clip references a missing source file."));
             args.AddRange(ClipInputArgs(project, l.Clip, l.Clip.In, l.Duration + 0.5, W, H));
             var clipCameras = cameras?.Where(cam => cam.ClipIndex == i).ToList() ?? new List<CameraAsset>();
             string clipLabel = clipCameras.Count == 0 ? $"c{i}" : $"cv{i}";

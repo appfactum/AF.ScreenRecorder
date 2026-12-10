@@ -1,6 +1,7 @@
 <UserControl x:Class="AF.ScreenRecorder.Controls.ColorPicker"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AF.ScreenRecorder"
              xmlns:c="clr-namespace:AF.ScreenRecorder.Controls"
              x:Name="Root" Height="30">
     <Grid>
@@ -38,9 +39,9 @@
 
         <!-- eyedropper: take the colour from any point of the screen -->
         <Button Grid.Column="1" Width="30" Margin="4,0,0,0" Padding="0" Click="PickFromScreen_Click"
-                c:Super.Caption="Pick Color from Screen"
-                c:Super.Description="Freezes the screen and shows a magnifier. Click any point – the colour of that pixel is used. Esc or a right-click cancels."
-                c:Super.Tip="Works with everything on screen, including the video preview – perfect for matching text colours to your recording.">
+                c:Super.Caption="{l:T 'Pick Color from Screen'}"
+                c:Super.Description="{l:T 'Freezes the screen and shows a magnifier. Click any point – the colour of that pixel is used. Esc or a right-click cancels.'}"
+                c:Super.Tip="{l:T 'Works with everything on screen, including the video preview – perfect for matching text colours to your recording.'}">
             <Path Data="M13.6,1.4 C14.4,0.6 15.6,0.6 16.4,1.4 C17.2,2.2 17.2,3.4 16.4,4.2 L14.3,6.3 L15.2,7.2 L13.8,8.6 L12.9,7.7 L6.6,14 L3.6,14.9 L2.1,16.4 L1.6,15.9 L3.1,14.4 L4,11.4 L10.3,5.1 L9.4,4.2 L10.8,2.8 L11.7,3.7 Z" Stroke="{StaticResource TextBrush}" StrokeThickness="1.3" StrokeLineJoin="Round"
                   Width="15" Height="15" Stretch="Uniform"/>
         </Button>
@@ -51,10 +52,10 @@
             <Border Background="{StaticResource Bg2Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                     CornerRadius="8" Padding="10" Margin="0,4,0,0" Width="236">
                 <StackPanel>
-                    <TextBlock Text="Presets" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                    <TextBlock Text="{l:T 'Presets'}" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
                     <UniformGrid x:Name="Palette" Columns="8"/>
 
-                    <TextBlock Text="Opacity" Style="{StaticResource FieldLabel}" Margin="0,10,0,2"/>
+                    <TextBlock Text="{l:T 'Opacity'}" Style="{StaticResource FieldLabel}" Margin="0,10,0,2"/>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition/>
@@ -66,17 +67,17 @@
                                    Foreground="{StaticResource TextDimBrush}"/>
                     </Grid>
 
-                    <TextBlock Text="Hex (#AARRGGBB or #RRGGBB)" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
+                    <TextBlock Text="{l:T 'Hex (#AARRGGBB or #RRGGBB)'}" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
                     <TextBox x:Name="HexBox" FontFamily="Consolas" KeyDown="HexBox_KeyDown" LostKeyboardFocus="HexBox_LostFocus"/>
 
                     <Button Margin="0,12,0,0" HorizontalAlignment="Stretch" Click="PickFromScreen_Click"
-                            c:Super.Caption="Pick Color from Screen"
-                            c:Super.Description="Click any point on the screen to use its colour. The opacity set above is kept."
-                            c:Super.Tip="A magnifier shows the exact pixel you are about to pick.">
+                            c:Super.Caption="{l:T 'Pick Color from Screen'}"
+                            c:Super.Description="{l:T 'Click any point on the screen to use its colour. The opacity set above is kept.'}"
+                            c:Super.Tip="{l:T 'A magnifier shows the exact pixel you are about to pick.'}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="M13.6,1.4 C14.4,0.6 15.6,0.6 16.4,1.4 C17.2,2.2 17.2,3.4 16.4,4.2 L14.3,6.3 L15.2,7.2 L13.8,8.6 L12.9,7.7 L6.6,14 L3.6,14.9 L2.1,16.4 L1.6,15.9 L3.1,14.4 L4,11.4 L10.3,5.1 L9.4,4.2 L10.8,2.8 L11.7,3.7 Z" Stroke="{StaticResource TextBrush}" StrokeThickness="1.3" StrokeLineJoin="Round"
                                   Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="Pick from screen"/>
+                            <TextBlock Text="{l:T 'Pick from screen'}"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>

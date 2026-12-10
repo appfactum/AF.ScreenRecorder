@@ -19,10 +19,10 @@ namespace AF.ScreenRecorder;
 /// <summary>Content of the properties panel when nothing is selected.</summary>
 public sealed class ProjectSummary(Project project) : ObservableObject
 {
-    public string Resolution => project.OutputWidth > 0 ? $"{project.OutputWidth} × {project.OutputHeight} px" : "– (defined by the first video)";
+    public string Resolution => project.OutputWidth > 0 ? $"{project.OutputWidth} × {project.OutputHeight} px" : L.T("– (defined by the first video)");
     public string Length => TimelineControl.FormatTime(TimelineMath.OutputDuration(project), true) + " min";
     public string Content =>
-        $"{project.VideoClips.Count} video clip(s), {project.TextClips.Count} text box(es), {project.ShapeClips.Count} shape(s), {project.VoiceClips.Count} voice part(s), {project.CameraClips.Count} camera part(s), {project.AudioClips.Count} music clip(s)";
+        L.F("{0} video clip(s), {1} text box(es), {2} shape(s), {3} voice part(s), {4} camera part(s), {5} music clip(s)", project.VideoClips.Count, project.TextClips.Count, project.ShapeClips.Count, project.VoiceClips.Count, project.CameraClips.Count, project.AudioClips.Count);
     public int[] FpsOptions { get; } = [15, 24, 25, 30, 50, 60];
     public int Fps { get => project.Fps; set { project.Fps = value; Raise(); } }
 
@@ -32,26 +32,26 @@ public sealed class ProjectSummary(Project project) : ObservableObject
     public int ClickCount => project.Sources.Sum(s => s.Clicks.Count);
     public bool HasClicks => ClickCount > 0;
     public string ClickInfo => HasClicks
-        ? $"{ClickCount} click(s) recorded. Each click shows an animated ring in the video."
-        : "No clicks recorded yet. New recordings remember every click (see recording options).";
+        ? L.F("{0} click(s) recorded. Each click shows an animated ring in the video.", ClickCount)
+        : L.T("No clicks recorded yet. New recordings remember every click (see recording options).");
 
     // ---- keyboard shortcuts ----
     public KeyOverlayPosition[] KeyPositions { get; } = Enum.GetValues<KeyOverlayPosition>();
     public int KeyCount => project.Sources.Sum(s => s.Keys.Count);
     public string KeyInfo => KeyCount > 0
-        ? $"{KeyCount} shortcut(s) recorded."
-        : "No shortcuts recorded yet. Switch on “Record keyboard shortcuts” in the recording options.";
+        ? L.F("{0} shortcut(s) recorded.", KeyCount)
+        : L.T("No shortcuts recorded yet. Switch on “Record keyboard shortcuts” in the recording options.");
 
     // ---- cursor ----
     public bool HasSeparateCursor => project.Sources.Any(s => s.HasSeparateCursor);
     public string CursorInfo => HasSeparateCursor
-        ? "The cursor was recorded separately and is drawn by the editor – size, smoothing and hiding apply to it."
-        : "The cursor is part of the video. Switch on “Record cursor separately” in the recording options to make it editable in new recordings.";
+        ? L.T("The cursor was recorded separately and is drawn by the editor – size, smoothing and hiding apply to it.")
+        : L.T("The cursor is part of the video. Switch on “Record cursor separately” in the recording options to make it editable in new recordings.");
 
     // ---- chapters ----
     private (string Text, string? Warning) Chapters => ChapterMath.YouTube(project, TimelineMath.OutputDuration(project));
     public string ChapterText => project.Markers.Count == 0
-        ? "No chapters yet – press C at the playhead or double-click the ruler."
+        ? L.T("No chapters yet – press C at the playhead or double-click the ruler.")
         : Chapters.Text.TrimEnd();
     public string? ChapterWarning => project.Markers.Count == 0 ? null : Chapters.Warning;
     public bool HasChapterWarning => ChapterWarning != null;
@@ -70,9 +70,9 @@ public static class FontCatalog
 
 public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActions
 {
-    private const string ProjectFilter = "AF.DVR project (*.afdvr)|*.afdvr";
-    private const string VideoFilter = "Video files|*.mp4;*.mkv;*.mov;*.avi;*.wmv;*.webm;*.m4v;*.flv|All files|*.*";
-    private const string AudioFilter = "Audio files|*.mp3;*.wav;*.m4a;*.aac;*.ogg;*.flac;*.wma|MP3 files|*.mp3|All files|*.*";
+    private static string ProjectFilter => L.T("AF.DVR project (*.afdvr)|*.afdvr");
+    private static string VideoFilter => L.T("Video files|*.mp4;*.mkv;*.mov;*.avi;*.wmv;*.webm;*.m4v;*.flv|All files|*.*");
+    private static string AudioFilter => L.T("Audio files|*.mp3;*.wav;*.m4a;*.aac;*.ogg;*.flac;*.wma|MP3 files|*.mp3|All files|*.*");
 
     private Project _project = new();
     private readonly UndoManager _undo;
@@ -115,6 +115,12 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     public MainWindow()
     {
         InitializeComponent();
+
+        // own title bar: language switch + window buttons
+        StateChanged += (_, _) => UpdateWindowChrome();
+        SourceInitialized += (_, _) => UpdateWindowChrome();
+        L.LanguageChanged += OnLanguageChanged;
+        UpdateLanguageButton();
 
         _undo = new UndoManager(() => _project, RestoreProject);
         _undo.ProjectChanged += (_, _) => OnProjectChanged();
@@ -276,8 +282,66 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
 
     private void UpdateTitle()
     {
-        var name = _projectPath != null ? Path.GetFileNameWithoutExtension(_projectPath) : "Untitled";
+        var name = _projectPath != null ? Path.GetFileNameWithoutExtension(_projectPath) : L.T("Untitled");
         Title = $"{name}{(IsDirty ? " •" : "")} – {AppInfo.Title}";
+    }
+
+    // =====================================================================
+    //  Title bar and language
+    // =====================================================================
+
+    private void Minimize_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+    private void Maximize_Click(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this);
+        else SystemCommands.MaximizeWindow(this);
+    }
+
+    private void CloseWindow_Click(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+
+    /// <summary>
+    /// A maximized window with its own chrome reaches past the screen edge by the resize frame;
+    /// the margin keeps the content (and the title bar buttons) on screen.
+    /// </summary>
+    private void UpdateWindowChrome()
+    {
+        bool max = WindowState == WindowState.Maximized;
+        if (max)
+        {
+            var frame = SystemParameters.WindowResizeBorderThickness;
+            double padded = Native.NativeMethods.PaddedBorderWidth(this);
+            WindowRoot.Margin = new Thickness(frame.Left + padded, frame.Top + padded, frame.Right + padded, frame.Bottom + padded);
+        }
+        else WindowRoot.Margin = new Thickness(0);
+        MaximizeButton.Content = max ? "\uE923" : "\uE922";
+        Controls.Super.SetCaption(MaximizeButton, L.T(max ? L.T("Restore") : L.T("Maximize")));
+    }
+
+    private void Language_Click(object sender, RoutedEventArgs e)
+    {
+        L.Instance.Language = L.Instance.IsGerman ? L.English : L.German;
+        AppSettings.Current.Language = L.Instance.Language;
+        AppSettings.Current.Save();
+    }
+
+    private void UpdateLanguageButton() => LanguageText.Text = L.Instance.IsGerman ? "DE" : "EN";
+
+    /// <summary>Texts built in code follow the new language: title, panels, timeline, status line.</summary>
+    private void OnLanguageChanged()
+    {
+        UpdateLanguageButton();
+        UpdateTitle();
+        UpdateWindowChrome();
+        Timeline.InvalidateVisual();
+        Preview.InvalidateVisual();
+        var content = PropertiesHost.Content;
+        PropertiesHost.Content = null;
+        PropertiesHost.Content = content;
+        if (content is ProjectSummary summary) summary.Refresh();
+        StatusText.Text = L.T("Ready");
+        RefreshRecentProjects();
+        UpdateWorkFolderDisplay();
     }
 
     private void UpdateCommandStates()
@@ -297,8 +361,8 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         _project.CameraMuted = !_project.CameraMuted;
         StatusText.Text = _project.CameraMuted
-            ? "Camera track muted – the overlay is not shown in the preview and not exported."
-            : "Camera track on – the overlay is shown again.";
+            ? L.T("Camera track muted – the overlay is not shown in the preview and not exported.")
+            : L.T("Camera track on – the overlay is shown again.");
     }
 
     // ---------------- text style memory ----------------
@@ -358,7 +422,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         int n = 0;
         foreach (var c in _project.CameraClips.Where(c => c != source)) { c.ApplyStyle(style); n++; }
         _project.LastCameraStyle = style;
-        StatusText.Text = n == 0 ? "There is only this one camera part." : $"Position, size and look applied to {n} other camera part(s).";
+        StatusText.Text = n == 0 ? L.T("There is only this one camera part.") : L.F("Position, size and look applied to {0} other camera part(s).", n);
     }
 
     private void CameraApplyAll_Click(object sender, RoutedEventArgs e)
@@ -431,7 +495,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         if (_project.OutputWidth <= 0)
         {
-            MessageBox.Show(this, "Please record or import a video first – shapes are drawn on top of the video.", AppInfo.Name,
+            MessageBox.Show(this, L.T("Please record or import a video first – shapes are drawn on top of the video."), AppInfo.Name,
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -450,11 +514,11 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         _project.ShapeClips.Add(shape);
         if (_project.LastShapeStyle == null) RememberShapeStyle(shape);
         SetSelection(shape);
-        StatusText.Text = $"{shape.KindName} added – drag it or its handles in the preview, adjust colours on the right.";
+        StatusText.Text = L.F("{0} added – drag it or its handles in the preview, adjust colours on the right.", shape.KindName);
         if (shape.IsImage && string.IsNullOrEmpty(shape.ImagePath))
             Dispatcher.BeginInvoke(new Action(() => BrowseShapeImage_Click(this, new RoutedEventArgs())), System.Windows.Threading.DispatcherPriority.Background);
         else if (shape.IsCensor)
-            StatusText.Text = $"{shape.KindName} area added – everything inside is hidden in the video. Strength on the right.";
+            StatusText.Text = L.F("{0} area added – everything inside is hidden in the video. Strength on the right.", shape.KindName);
     }
 
     private void UpdateDrawHint()
@@ -462,8 +526,8 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         if (Preview.DrawKind is ShapeKind kind)
         {
             var info = ShapeCatalog.Get(kind);
-            string shift = kind is ShapeKind.Line or ShapeKind.Arrow or ShapeKind.DoubleArrow ? "Shift = 45° steps" : "Shift = square / circle";
-            DrawHintText.Text = $"Drag in the preview to draw the {info.Name.ToLowerInvariant()}  ·  click = default size  ·  {shift}  ·  Esc = cancel";
+            string shift = kind is ShapeKind.Line or ShapeKind.Arrow or ShapeKind.DoubleArrow ? L.T("Shift = 45° steps") : L.T("Shift = square / circle");
+            DrawHintText.Text = L.F("Drag in the preview to draw the {0}  ·  click = default size  ·  {1}  ·  Esc = cancel", L.Instance.IsGerman ? info.DisplayName : info.DisplayName.ToLowerInvariant(), shift);
             DrawHint.Visibility = Visibility.Visible;
         }
         else DrawHint.Visibility = Visibility.Collapsed;
@@ -570,7 +634,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"Could not create preview images for {s.DisplayName}: {ex.Message}";
+            StatusText.Text = L.F("Could not create preview images for {0}: {1}", s.DisplayName, ex.Message);
         }
     }
 
@@ -583,7 +647,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"Could not create camera preview images for {s.DisplayName}: {ex.Message}";
+            StatusText.Text = L.F("Could not create camera preview images for {0}: {1}", s.DisplayName, ex.Message);
         }
     }
 
@@ -596,7 +660,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"Could not create preview images for {s.DisplayName}: {ex.Message}";
+            StatusText.Text = L.F("Could not create preview images for {0}: {1}", s.DisplayName, ex.Message);
         }
     }
 
@@ -637,7 +701,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                     FrameImage.RenderTransform = Transform.Identity;
                     Preview.SetBase(null, default, ZoomState.None,
                         clip.Clip.IsPlainBlack ? null : new SolidColorBrush(TextBoxRenderer.ParseColor(clip.Clip.Color, Colors.Black)));
-                    PreviewModeText.Text = clip.Clip.IsPlainBlack ? "Black clip" : "Color clip";
+                    PreviewModeText.Text = clip.Clip.IsPlainBlack ? L.T("Black clip") : L.T("Color clip");
                     if (_hidePlayerOnNextFrame) { _hidePlayerOnNextFrame = false; ShowPlayer(false); }
                     continue;
                 }
@@ -654,14 +718,14 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                 FrameImage.Source = bmp;
                 ApplyPreviewZoom(bmp);
                 PreviewModeText.Text = clip!.TransitionIn > 0 && Timeline.Playhead < clip.Start + clip.TransitionIn
-                    ? "Transitions are shown during playback"
-                    : "Edit mode – text boxes can be moved here";
+                    ? L.T("Transitions are shown during playback")
+                    : L.T("Edit mode – text boxes can be moved here");
                 if (_hidePlayerOnNextFrame) { _hidePlayerOnNextFrame = false; ShowPlayer(false); }
             } while (_framePending);
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Preview error: " + ex.Message;
+            StatusText.Text = L.T("Preview error: ") + ex.Message;
         }
         finally { _frameBusy = false; }
     }
@@ -743,7 +807,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                 KeyframeInterval = Math.Max(1, _project.Fps / 2), // IDR frame every 0.5 s
                 ExcludeVoice = live,
             };
-            var ct = ShowBusy("Rendering preview…");
+            var ct = ShowBusy(L.T("Rendering preview…"));
             try
             {
                 await RenderService.RenderAsync(_project, options, new Progress<double>(p => BusyProgress.Value = p), ct);
@@ -751,7 +815,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             catch (OperationCanceledException) { return; }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "The preview could not be rendered.\n\n" + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, L.T("The preview could not be rendered.\n\n") + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             finally { HideBusy(); }
@@ -778,7 +842,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             if (finished != _playerOpenTcs.Task || !_playerOpenTcs.Task.Result)
             {
                 if (finished != _playerOpenTcs.Task)
-                    MessageBox.Show(this, "The preview video could not be opened.", AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, L.T("The preview video could not be opened."), AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
         }
@@ -791,7 +855,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         _playing = true;
         _hidePlayerOnNextFrame = false;
         PlayGlyph.Text = "\uE769";
-        PreviewModeText.Text = live ? "Playing – voice processed live" : "Playing the final result";
+        PreviewModeText.Text = live ? L.T("Playing – voice processed live") : L.T("Playing the final result");
         lock (_clockLock) _clockPos = double.NaN;
         Player.Play();
         _voiceWindow?.SetPlaying(true);
@@ -846,9 +910,9 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     /// <summary>Shows why the processed voice cannot be played (instead of silence).</summary>
     private void OnLiveVoiceFailed(string message) => Dispatcher.BeginInvoke(() =>
     {
-        var text = "The processed voice could not be played: " + message;
+        var text = L.T("The processed voice could not be played: ") + message;
         StatusText.Text = text;
-        _voiceWindow?.ShowError(text + "  –  Bypass plays the original.");
+        _voiceWindow?.ShowError(text + L.T("  –  Bypass plays the original."));
     });
 
     private void OpenVoiceEnhancement()
@@ -856,7 +920,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         if (!_liveFailureHooked) { _liveVoice.Failed += OnLiveVoiceFailed; _liveFailureHooked = true; }
         if (_project.VoiceClips.Count == 0)
         {
-            StatusText.Text = "There is no voice track yet – switch on 'Voice track' before recording or use 'Move mic to voice track' on a video clip.";
+            StatusText.Text = L.T("There is no voice track yet – switch on 'Voice track' before recording or use 'Move mic to voice track' on a video clip.");
             return;
         }
         if (!EnsureFfmpeg()) return;
@@ -901,9 +965,9 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         var segs = VoiceMath.Layout(_project, TimelineMath.Layout(_project.VideoClips)).OrderBy(s => s.Start).ToList();
         int i = segs.FindIndex(s => s.Voice == vc);
-        if (i < 0) return $"Voice clip ({vc.SourceName}) – currently not on the timeline";
+        if (i < 0) return L.F("Voice clip ({0}) – currently not on the timeline", vc.SourceName);
         var s = segs[i];
-        return $"Voice part {i + 1} of {segs.Count}  ·  {TimelineControl.FormatTime(s.Start, true)} – {TimelineControl.FormatTime(s.End, true)}";
+        return L.F("Voice part {0} of {1}  ·  {2} – {3}", i + 1, segs.Count, TimelineControl.FormatTime(s.Start, true), TimelineControl.FormatTime(s.End, true));
     }
 
     /// <summary>After undo / redo the clip objects are new: the window follows the clip with the same id.</summary>
@@ -924,7 +988,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             v.Enhance = source.Enhance.Clone();
             n++;
         }
-        StatusText.Text = n == 0 ? "There is only this one voice clip." : $"Voice enhancement copied to {n} other voice clip(s).";
+        StatusText.Text = n == 0 ? L.T("There is only this one voice clip.") : L.F("Voice enhancement copied to {0} other voice clip(s).", n);
     }
 
     /// <summary>Project JSON without the voice processing – the key of a preview video that contains no voice.</summary>
@@ -950,7 +1014,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         _liveStartAt = at;
         _lastLiveCheck = DateTime.UtcNow;
         try { _liveVoice.Start(_project, at, _voiceWindow?.IsBypass == true, VideoClock); }
-        catch (Exception ex) { StatusText.Text = "Live voice preview failed: " + ex.Message; }
+        catch (Exception ex) { StatusText.Text = L.T("Live voice preview failed: ") + ex.Message; }
     }
 
     /// <summary>Restarts the live voice a moment ahead of the picture (FFmpeg needs a little time to start).</summary>
@@ -1008,8 +1072,8 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         _playerOpened = false;
         PausePlayback();
         ShowPlayer(false);
-        MessageBox.Show(this, "The preview could not be played: " + e.ErrorException?.Message +
-            "\n\nOn Windows N editions please install the Media Feature Pack.", AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(this, L.T("The preview could not be played: ") + e.ErrorException?.Message +
+            L.T("\n\nOn Windows N editions please install the Media Feature Pack."), AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void DeleteProxy()
@@ -1076,7 +1140,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         try
         {
             var def = AudioDevices.DefaultCaptureDeviceName();
-            var list = new List<MicChoice> { new(null, def != null ? $"Windows default ({def})" : "Windows default") };
+            var list = new List<MicChoice> { new(null, def != null ? L.F("Windows default ({0})", def) : L.T("Windows default")) };
             list.AddRange(AudioDevices.GetCaptureDevices().Select(d => new MicChoice(d.Id, d.Name)));
             MicrophoneDeviceBox.ItemsSource = list;
             MicrophoneDeviceBox.SelectedItem = list.FirstOrDefault(m => m.Id == AppSettings.Current.MicrophoneDeviceId) ?? list[0];
@@ -1087,7 +1151,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
 
     // ---------------- camera ----------------
 
-    private const string NoCameraItem = "(no camera found)";
+    private static string NoCameraItem => L.T("(no camera found)");
     private static readonly string[] CameraResolutions = ["Default", "640x480", "1280x720", "1920x1080"];
     private List<string> _cameras = new();
 
@@ -1125,14 +1189,14 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         if (CurrentCamera() is not string cam) return;
         CameraTestButton.IsEnabled = false;
-        CameraTestText.Text = "Starting the camera…";
+        CameraTestText.Text = L.T("Starting the camera…");
         try
         {
             var s = AppSettings.Current;
             var bmp = await CameraDevices.GrabTestFrameAsync(cam, s.CameraResolution, s.CameraFps);
             if (bmp == null)
             {
-                CameraTestText.Text = "No picture – is the camera used by another program?";
+                CameraTestText.Text = L.T("No picture – is the camera used by another program?");
                 CameraTestBorder.Visibility = Visibility.Collapsed;
                 return;
             }
@@ -1243,7 +1307,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Recording failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(ex.Message, L.T("Recording failed"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -1258,11 +1322,11 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             Recovery.ClearJournal();
             AutosaveNow(); // the new recording is part of the project now – secure it right away
             if (warnings.Count > 0)
-                MessageBox.Show(this, "The recording was saved, but:\n\n" + string.Join("\n", warnings) +
-                    "\n\nCheck the audio devices and the camera in the recording options.", AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, L.T("The recording was saved, but:\n\n") + string.Join("\n", warnings) +
+                    L.T("\n\nCheck the audio devices and the camera in the recording options."), AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
             StatusText.Text = segments.Count == 1
-                ? "Recording added to the timeline."
-                : $"Recording added as {segments.Count} clips (one per pause).";
+                ? L.T("Recording added to the timeline.")
+                : L.F("Recording added as {0} clips (one per pause).", segments.Count);
         }
     }
 
@@ -1282,7 +1346,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         bool wasEmpty = _project.VideoClips.Count == 0;
         double firstStart = TimelineMath.OutputDuration(_project);
         VideoClip? last = null;
-        ShowBusy("Importing…", cancellable: false);
+        ShowBusy(L.T("Importing…"), cancellable: false);
         var problems = new List<string>();
         try
         {
@@ -1293,7 +1357,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                     var info = await MediaProbe.ProbeAsync(f);
                     if (!info.HasVideo || info.Duration < TimelineMath.MinClipLength)
                     {
-                        problems.Add($"{Path.GetFileName(f)}: no usable video stream");
+                        problems.Add(L.F("{0}: no usable video stream", Path.GetFileName(f)));
                         continue;
                     }
                     var src = new MediaSource { Kind = MediaKind.Video, Path = f, Duration = info.Duration, Width = info.Width, Height = info.Height };
@@ -1306,7 +1370,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                         src.AudioStreams = knownAudio.Take(info.AudioStreamCount).ToList();
                     else
                         src.AudioStreams = Enumerable.Range(0, info.AudioStreamCount)
-                            .Select(i => new AudioStreamInfo { Label = info.AudioStreamCount > 1 ? $"Original audio {i + 1}" : "Original audio" })
+                            .Select(i => new AudioStreamInfo { Label = info.AudioStreamCount > 1 ? L.F("Original audio {0}", i + 1) : L.T("Original audio") })
                             .ToList();
                     if (camera != null) await AttachCameraAsync(src, camera, problems);
                     _project.Sources.Add(src);
@@ -1328,7 +1392,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                         var added = last;
                         double clipStart = TimelineMath.Layout(_project.VideoClips).First(x => x.Clip == added).Start;
                         foreach (var m in src.RecordedMarkers.Where(m => m < info.Duration))
-                            _project.Markers.Add(new ChapterMarker { Time = clipStart + m, Title = $"Chapter {_project.Markers.Count + 1}" });
+                            _project.Markers.Add(new ChapterMarker { Time = clipStart + m, Title = L.F("Chapter {0}", _project.Markers.Count + 1) });
                     }
                 }
                 catch (Exception ex) { problems.Add($"{Path.GetFileName(f)}: {ex.Message}"); }
@@ -1337,7 +1401,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         finally { HideBusy(); }
 
         if (problems.Count > 0)
-            MessageBox.Show(this, "Some files could not be imported:\n\n" + string.Join("\n", problems), AppInfo.Name,
+            MessageBox.Show(this, L.T("Some files could not be imported:\n\n") + string.Join("\n", problems), AppInfo.Name,
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         if (last == null) return;
         Timeline.Playhead = firstStart;
@@ -1353,7 +1417,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             var ci = await MediaProbe.ProbeAsync(camera.Path);
             if (!ci.HasVideo || ci.Duration < TimelineMath.MinClipLength)
             {
-                problems.Add($"{Path.GetFileName(camera.Path)}: the camera recording is empty");
+                problems.Add(L.F("{0}: the camera recording is empty", Path.GetFileName(camera.Path)));
                 return;
             }
             src.CameraPath = camera.Path;
@@ -1371,7 +1435,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         if (!EnsureFfmpeg()) return;
         AudioClip? last = null;
         var problems = new List<string>();
-        ShowBusy("Importing music…", cancellable: false);
+        ShowBusy(L.T("Importing music…"), cancellable: false);
         try
         {
             foreach (var f in files)
@@ -1381,7 +1445,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                     var info = await MediaProbe.ProbeAsync(f);
                     if (!info.HasAudio || info.Duration < TimelineMath.MinClipLength)
                     {
-                        problems.Add($"{Path.GetFileName(f)}: no audio stream");
+                        problems.Add(L.F("{0}: no audio stream", Path.GetFileName(f)));
                         continue;
                     }
                     var (start, room) = FindFreeSlot(_project.AudioClips.Select(a => (a.Start, a.End)), time, 1.0);
@@ -1406,7 +1470,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         finally { HideBusy(); }
 
         if (problems.Count > 0)
-            MessageBox.Show(this, "Some files could not be imported:\n\n" + string.Join("\n", problems), AppInfo.Name,
+            MessageBox.Show(this, L.T("Some files could not be imported:\n\n") + string.Join("\n", problems), AppInfo.Name,
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         if (last != null) SetSelection(last);
     }
@@ -1441,7 +1505,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
 
     private void ImportVideo_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Filter = VideoFilter, Multiselect = true, Title = "Import video" };
+        var dlg = new OpenFileDialog { Filter = VideoFilter, Multiselect = true, Title = L.T("Import video") };
         if (dlg.ShowDialog(this) == true) _ = AddVideoFilesAsync(dlg.FileNames);
     }
 
@@ -1457,7 +1521,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         if (_project.OutputWidth <= 0)
         {
-            MessageBox.Show(this, "Please record or import a video first – text boxes are placed on top of the video.", AppInfo.Name,
+            MessageBox.Show(this, L.T("Please record or import a video first – text boxes are placed on top of the video."), AppInfo.Name,
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -1466,7 +1530,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         // projects saved before this feature: use the last text box on the track as template
         var style = _project.LastTextStyle
                     ?? (_project.TextClips.Count > 0 ? TextStyle.From(_project.TextClips.OrderBy(t => t.Start).Last()) : null);
-        var clip = new TextClip { Start = start, Text = "Your text here" };
+        var clip = new TextClip { Start = start, Text = L.T("Your text here") };
         if (style != null)
         {
             // same settings as the previous text box (size, position, colors, alignment, fades, duration)
@@ -1494,7 +1558,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
 
     public void AddMusicAt(double time)
     {
-        var dlg = new OpenFileDialog { Filter = AudioFilter, Multiselect = true, Title = "Add background music" };
+        var dlg = new OpenFileDialog { Filter = AudioFilter, Multiselect = true, Title = L.T("Add background music") };
         if (dlg.ShowDialog(this) == true) _ = AddMusicFilesAsync(dlg.FileNames, time);
     }
 
@@ -1513,28 +1577,28 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                 second.Start = t;
                 second.Duration = end - t;
                 _project.TextClips.Insert(_project.TextClips.IndexOf(tc) + 1, second);
-                StatusText.Text = "Text box split.";
+                StatusText.Text = L.T("Text box split.");
                 return;
             }
             case CameraClip cc:
             {
                 var seg = CameraMath.Layout(_project, TimelineMath.Layout(_project.VideoClips))
                                     .FirstOrDefault(x => x.Camera == cc && t > x.Start + min && t < x.End - min);
-                if (seg == null) { StatusText.Text = "Move the playhead over the selected camera part to split it."; return; }
+                if (seg == null) { StatusText.Text = L.T("Move the playhead over the selected camera part to split it."); return; }
                 double cut = Math.Round(seg.SrcIn + (t - seg.Start), 3);
                 var second = cc.CloneWithNewId();
                 cc.Out = cut;
                 second.In = cut;
                 _project.CameraClips.Insert(_project.CameraClips.IndexOf(cc) + 1, second);
                 SetSelection(second);
-                StatusText.Text = "Camera split – move or resize the overlay of this part in the preview, or hide it (H).";
+                StatusText.Text = L.T("Camera split – move or resize the overlay of this part in the preview, or hide it (H).");
                 return;
             }
             case VoiceClip vc:
             {
                 var seg = VoiceMath.Layout(_project, TimelineMath.Layout(_project.VideoClips))
                                    .FirstOrDefault(x => x.Voice == vc && t > x.Start + min && t < x.End - min);
-                if (seg == null) { StatusText.Text = "Move the playhead over the selected voice part to split it."; return; }
+                if (seg == null) { StatusText.Text = L.T("Move the playhead over the selected voice part to split it."); return; }
                 double cut = Math.Round(seg.SrcIn + (t - seg.Start), 3);
                 var second = vc.CloneWithNewId();
                 // a freely placed voice keeps its position: the second part starts later by the cut length
@@ -1544,7 +1608,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                 vc.FadeOut = second.FadeIn = 0.03; // tiny fades avoid clicks at the cut
                 _project.VoiceClips.Insert(_project.VoiceClips.IndexOf(vc) + 1, second);
                 SetSelection(second);
-                StatusText.Text = "Voice split – select a part and press Del to silence it. The video stays unchanged.";
+                StatusText.Text = L.T("Voice split – select a part and press Del to silence it. The video stays unchanged.");
                 return;
             }
             case ShapeClip shc when t > shc.Start + min && t < shc.End - min:
@@ -1557,7 +1621,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                 second.Duration = end - t;
                 second.FadeIn = 0;
                 _project.ShapeClips.Insert(_project.ShapeClips.IndexOf(shc) + 1, second);
-                StatusText.Text = "Shape split – move the second part to make the figure jump to a new place.";
+                StatusText.Text = L.T("Shape split – move the second part to make the figure jump to a new place.");
                 return;
             }
             case AudioClip ac when t > ac.Start + min && t < ac.End - min:
@@ -1571,7 +1635,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                 ac.Duration = t - ac.Start;
                 ac.FadeOut = 0;
                 _project.AudioClips.Insert(_project.AudioClips.IndexOf(ac) + 1, second);
-                StatusText.Text = "Music clip split.";
+                StatusText.Text = L.T("Music clip split.");
                 return;
             }
         }
@@ -1579,13 +1643,13 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         var layout = TimelineMath.Layout(_project.VideoClips);
         var target = layout.FirstOrDefault(l => l.Clip == _selected && t > l.Start && t < l.End)
                      ?? layout.LastOrDefault(l => t > l.Start && t < l.End);
-        if (target == null) { StatusText.Text = "Move the playhead over a clip to split it."; return; }
+        if (target == null) { StatusText.Text = L.T("Move the playhead over a clip to split it."); return; }
 
         var c = target.Clip;
         double srcT = Math.Round(c.In + (t - target.Start), 3);
         if (srcT - c.In < min || c.Out - srcT < min)
         {
-            StatusText.Text = "The playhead is too close to the edge of the clip.";
+            StatusText.Text = L.T("The playhead is too close to the edge of the clip.");
             return;
         }
         var part2 = new VideoClip
@@ -1626,7 +1690,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             }
         }
         SetSelection(part2);
-        StatusText.Text = "Clip split – drag the parts to reorder them or add a transition between them.";
+        StatusText.Text = L.T("Clip split – drag the parts to reorder them or add a transition between them.");
     }
 
     public void DeleteSelected()
@@ -1723,7 +1787,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
 
     private bool HasVideo(out string message)
     {
-        message = "Add a recording first – the brand elements are placed on its timeline.";
+        message = L.T("Add a recording first – the brand elements are placed on its timeline.");
         return _project.VideoClips.Count > 0 && _project.OutputWidth > 0;
     }
 
@@ -1737,7 +1801,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         clip.Color = kit.PrimaryColor;
         _project.VideoClips.Insert(0, clip);
         string title = string.IsNullOrWhiteSpace(kit.IntroTitle)
-            ? (_projectPath != null ? Path.GetFileNameWithoutExtension(_projectPath) : "My tutorial") : kit.IntroTitle;
+            ? (_projectPath != null ? Path.GetFileNameWithoutExtension(_projectPath) : L.T("My tutorial")) : kit.IntroTitle;
         bool logo = PngTools.LoadPicture(kit.LogoPath) != null;
         double titleY = logo ? H * 0.42 : H * 0.34;
         BrandText(kit, title, 0, dur, new Rect(W * 0.1, titleY, W * 0.8, H * 0.2), TextHAlign.Center, "#00000000");
@@ -1752,7 +1816,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             _project.ShapeClips.Add(shape);
         }
         SetSelection(clip);
-        return "Intro inserted – everything else moved back by 4 seconds.";
+        return L.T("Intro inserted – everything else moved back by 4 seconds.");
     }
 
     public string InsertOutro(BrandKit kit)
@@ -1764,18 +1828,18 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         var clip = VideoClip.CreateBlack(dur);
         clip.Color = kit.PrimaryColor;
         _project.VideoClips.Add(clip);
-        BrandText(kit, string.IsNullOrWhiteSpace(kit.OutroTitle) ? "Thanks for watching!" : kit.OutroTitle,
+        BrandText(kit, string.IsNullOrWhiteSpace(kit.OutroTitle) ? L.T("Thanks for watching!") : kit.OutroTitle,
             start, dur, new Rect(W * 0.1, H * 0.34, W * 0.8, H * 0.2), TextHAlign.Center, "#00000000");
         if (!string.IsNullOrWhiteSpace(kit.Website))
             BrandText(kit, kit.Website, start + 0.4, dur - 0.4, new Rect(W * 0.2, H * 0.56, W * 0.6, H * 0.07), TextHAlign.Center, "#00000000");
         SetSelection(clip);
-        return "Outro added at the end of the video.";
+        return L.T("Outro added at the end of the video.");
     }
 
     public string InsertLowerThird(BrandKit kit)
     {
         if (!HasVideo(out var msg)) return msg;
-        if (string.IsNullOrWhiteSpace(kit.PresenterName)) return "Enter the presenter name first.";
+        if (string.IsNullOrWhiteSpace(kit.PresenterName)) return L.T("Enter the presenter name first.");
         double W = _project.OutputWidth, H = _project.OutputHeight;
         string text = string.IsNullOrWhiteSpace(kit.PresenterRole) ? kit.PresenterName : kit.PresenterName + "\n" + kit.PresenterRole;
         var t = BrandText(kit, text, Timeline.Playhead, 5, new Rect(W * 0.04, H * 0.76, W * 0.34, H * 0.13), TextHAlign.Left, kit.PrimaryColor);
@@ -1787,14 +1851,14 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         line.SetPoints(t.X, t.Y + t.Height + 2, t.X + t.Width * 0.35, t.Y + t.Height + 2 + Math.Max(3, H * 0.006));
         _project.ShapeClips.Add(line);
         SetSelection(t);
-        return "Lower third added at the playhead (5 s).";
+        return L.T("Lower third added at the playhead (5 s).");
     }
 
     public string AddWatermark(BrandKit kit)
     {
         if (!HasVideo(out var msg)) return msg;
         var pic = PngTools.LoadPicture(kit.LogoPath);
-        if (pic == null) return "Choose a logo file first.";
+        if (pic == null) return L.T("Choose a logo file first.");
         double W = _project.OutputWidth, H = _project.OutputHeight;
         double w = W * 0.1, h = w * pic.PixelHeight / Math.Max(1, pic.PixelWidth), m = H * 0.03;
         double total = TimelineMath.OutputDuration(_project);
@@ -1802,7 +1866,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         shape.SetPoints(W - m - w, m, W - m, m + h);
         _project.ShapeClips.Add(shape);
         SetSelection(shape);
-        return "Logo watermark added for the whole video (top right).";
+        return L.T("Logo watermark added for the whole video (top right).");
     }
 
     public string ApplyBrandToTexts(BrandKit kit)
@@ -1820,13 +1884,13 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         style.Bold = kit.Bold;
         style.Foreground = kit.TextColor;
         _project.LastTextStyle = style;
-        return $"Brand font and text colour applied to {_project.TextClips.Count} text box(es).";
+        return L.F("Brand font and text colour applied to {0} text box(es).", _project.TextClips.Count);
     }
 
     private void BrowseShapeImage_Click(object sender, RoutedEventArgs e)
     {
         if (PropertiesHost.Content is not ShapeClip shape) return;
-        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif|All files|*.*", Title = "Choose image" };
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = L.T("Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif|All files|*.*"), Title = L.T("Choose image") };
         if (dlg.ShowDialog(this) != true) return;
         shape.ImagePath = dlg.FileName;
         RequestFrame();
@@ -1834,11 +1898,11 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
 
     private void CopyChapters_Click(object sender, RoutedEventArgs e)
     {
-        if (_project.Markers.Count == 0) { StatusText.Text = "There are no chapters yet – press C to add one at the playhead."; return; }
+        if (_project.Markers.Count == 0) { StatusText.Text = L.T("There are no chapters yet – press C to add one at the playhead."); return; }
         var (text, warning) = ChapterMath.YouTube(_project, TimelineMath.OutputDuration(_project));
         try { Clipboard.SetText(text); }
-        catch (System.Runtime.InteropServices.COMException) { StatusText.Text = "The clipboard is busy – please try again."; return; }
-        StatusText.Text = "Chapter list copied – paste it into the YouTube description." + (warning != null ? "  ⚠ " + warning : "");
+        catch (System.Runtime.InteropServices.COMException) { StatusText.Text = L.T("The clipboard is busy – please try again."); return; }
+        StatusText.Text = L.T("Chapter list copied – paste it into the YouTube description.") + (warning != null ? "  ⚠ " + warning : "");
     }
 
     private async void AnalyseCameraBackground_Click(object sender, RoutedEventArgs e)
@@ -1846,11 +1910,11 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         if (PropertiesHost.Content is not CameraClip clip || clip.Source is not { } source) return;
         if (!BackgroundMatting.IsModelInstalled &&
             MessageBox.Show(this,
-                "The background is separated with the neural network “Robust Video Matting” on this computer – nothing is uploaded.\n\n" +
-                "The model (about 15 MB) is downloaded once from GitHub. Continue?",
+                L.T("The background is separated with the neural network “Robust Video Matting” on this computer – nothing is uploaded.\n\n") +
+                L.T("The model (about 15 MB) is downloaded once from GitHub. Continue?"),
                 AppInfo.Name, MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
 
-        var ct = ShowBusy("Preparing the AI background analysis …");
+        var ct = ShowBusy(L.T("Preparing the AI background analysis …"));
         try
         {
             var progress = new Progress<(double Value, string Text)>(p => { BusyProgress.Value = p.Value; BusyText.Text = p.Text; });
@@ -1858,12 +1922,12 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             if (clip.Background == CameraBackground.Original) clip.Background = CameraBackground.Blur;
             _undo.Commit();
             _proxyKey = null; // same mask path, new content → render the preview again
-            StatusText.Text = "Background analysed – choose Blur, Color or Remove for each camera part.";
+            StatusText.Text = L.T("Background analysed – choose Blur, Color or Remove for each camera part.");
         }
-        catch (OperationCanceledException) { StatusText.Text = "Background analysis cancelled."; }
+        catch (OperationCanceledException) { StatusText.Text = L.T("Background analysis cancelled."); }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "The background could not be analysed.\n\n" + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, L.T("The background could not be analysed.\n\n") + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -1878,7 +1942,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         if (_project.VideoClips.Count == 0) return;
         var (start, room) = FindFreeSlot(_project.ZoomClips.Select(z => (z.Start, z.End)), time, 0.8);
-        if (room < 0.8) { StatusText.Text = "There is no free space for a zoom here – zooms do not overlap."; return; }
+        if (room < 0.8) { StatusText.Text = L.T("There is no free space for a zoom here – zooms do not overlap."); return; }
         var zoom = new ZoomClip
         {
             Start = start, Duration = Math.Min(3, room), Scale = _project.AutoZoomScale,
@@ -1886,7 +1950,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         };
         _project.ZoomClips.Add(zoom);
         SetSelection(zoom);
-        StatusText.Text = "Zoom added – drag the bright window in the preview to the area you want to show, drag its corners for the strength.";
+        StatusText.Text = L.T("Zoom added – drag the bright window in the preview to the area you want to show, drag its corners for the strength.");
     }
 
     private void AutoZoom_Click(object sender, RoutedEventArgs e) => AutoZoom();
@@ -1895,7 +1959,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         if (!_project.Sources.Any(s => s.Clicks.Count > 0))
         {
-            StatusText.Text = "Auto zoom needs recorded mouse clicks – switch on 'Record clicks' in the recording options.";
+            StatusText.Text = L.T("Auto zoom needs recorded mouse clicks – switch on 'Record clicks' in the recording options.");
             return;
         }
         // automatic zooms are replaced; zooms added or edited by hand stay
@@ -1909,13 +1973,13 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             added++;
         }
         StatusText.Text = added == 0
-            ? "No zooms created – there are no clicks outside the existing zooms."
-            : $"{added} zoom(s) created from your clicks. Select one to adjust it; edited zooms are kept when you run Auto zoom again.";
+            ? L.T("No zooms created – there are no clicks outside the existing zooms.")
+            : L.F("{0} zoom(s) created from your clicks. Select one to adjust it; edited zooms are kept when you run Auto zoom again.", added);
     }
 
     public void AddMarkerAt(double time)
     {
-        var marker = new ChapterMarker { Time = Math.Max(0, time), Title = $"Chapter {_project.Markers.Count + 1}" };
+        var marker = new ChapterMarker { Time = Math.Max(0, time), Title = L.F("Chapter {0}", _project.Markers.Count + 1) };
         _project.Markers.Add(marker);
         SetSelection(marker);
         RenameMarker(marker);
@@ -1923,7 +1987,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
 
     public void RenameMarker(ChapterMarker marker)
     {
-        var title = TextPromptWindow.Ask(this, "Chapter Title", "Title of the chapter (shown in the video player and in the YouTube chapter list):", marker.Title);
+        var title = TextPromptWindow.Ask(this, L.T("Chapter Title"), L.T("Title of the chapter (shown in the video player and in the YouTube chapter list):"), marker.Title);
         if (title != null) marker.Title = title;
     }
 
@@ -1936,19 +2000,19 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             .Where(x => x.Overlap > 0.02).OrderByDescending(x => x.Overlap).Select(x => x.Clip).FirstOrDefault();
         if (home == null)
         {
-            StatusText.Text = "The part of the recording this voice belongs to is no longer on the video track.";
+            StatusText.Text = L.T("The part of the recording this voice belongs to is no longer on the video track.");
             return;
         }
         vc.VideoClipId = home.Id;
         vc.Offset = null;
-        StatusText.Text = "The voice is in sync with its picture again.";
+        StatusText.Text = L.T("The voice is in sync with its picture again.");
     }
 
     public void InsertBlackClip(int index, double duration)
     {
         if (_project.OutputWidth <= 0 || _project.VideoClips.Count == 0)
         {
-            StatusText.Text = "Black clips can be added once the project contains a video.";
+            StatusText.Text = L.T("Black clips can be added once the project contains a video.");
             return;
         }
         index = Math.Clamp(index, 0, _project.VideoClips.Count);
@@ -1958,13 +2022,13 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         {
             prevBlack.EditableDuration = prevBlack.Duration + duration;
             SetSelection(prevBlack);
-            StatusText.Text = $"Black clip extended to {prevBlack.Duration:0.0} s.";
+            StatusText.Text = L.F("Black clip extended to {0:0.0} s.", prevBlack.Duration);
             return;
         }
         var black = VideoClip.CreateBlack(duration);
         _project.VideoClips.Insert(index, black);
         SetSelection(black);
-        StatusText.Text = $"Black clip of {black.Duration:0.0} s inserted – the voice track is silent here. Drag a voice clip onto it to add narration.";
+        StatusText.Text = L.F("Black clip of {0:0.0} s inserted – the voice track is silent here. Drag a voice clip onto it to add narration.", black.Duration);
     }
 
     public void SetTransition(VideoClip clip, TransitionKind kind)
@@ -1972,7 +2036,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         clip.Transition = kind;
         if (kind != TransitionKind.None && clip.TransitionDuration < 0.1) clip.TransitionDuration = 0.8;
         SetSelection(clip);
-        StatusText.Text = kind == TransitionKind.None ? "Transition removed." : $"Transition: {TransitionCatalog.Get(kind).Name}. Press Space to watch it.";
+        StatusText.Text = kind == TransitionKind.None ? L.T("Transition removed.") : L.F("Transition: {0}. Press Space to watch it.", TransitionCatalog.Get(kind).DisplayName);
     }
 
     public void DropFiles(string[] files, double time, TimelineTrack track)
@@ -2037,7 +2101,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         // the properties panel shows HasMic → refresh it
         PropertiesHost.Content = null;
         PropertiesHost.Content = clip;
-        StatusText.Text = "The microphone of this recording is now on the voice track – it still follows every cut of the video.";
+        StatusText.Text = L.T("The microphone of this recording is now on the voice track – it still follows every cut of the video.");
     }
 
     private void ApplyVolumeToAll_Click(object sender, RoutedEventArgs e)
@@ -2048,7 +2112,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             c.Volume = v.Volume;
             c.MicVolume = v.MicVolume;
         }
-        StatusText.Text = "Volumes applied to all video clips.";
+        StatusText.Text = L.T("Volumes applied to all video clips.");
     }
 
     private bool _autoLevelBusy;
@@ -2066,16 +2130,16 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         if (_autoLevelBusy) return;
         if (_project.VoiceClips.Count == 0)
         {
-            StatusText.Text = "Levelling needs a voice track – switch on 'Voice track' before recording or use 'Move mic to voice track'.";
+            StatusText.Text = L.T("Levelling needs a voice track – switch on 'Voice track' before recording or use 'Move mic to voice track'.");
             return;
         }
-        if (_project.AudioClips.Count == 0) { StatusText.Text = "Add music first – there is nothing to level yet."; return; }
+        if (_project.AudioClips.Count == 0) { StatusText.Text = L.T("Add music first – there is nothing to level yet."); return; }
         if (!EnsureFfmpeg()) return;
 
         _autoLevelBusy = true;
         AutoLevelButton.IsEnabled = false;
         PausePlayback();
-        StatusText.Text = "Measuring the loudness of voice and music…";
+        StatusText.Text = L.T("Measuring the loudness of voice and music…");
         try
         {
             // analysed on a copy in the background: the editor stays responsive and edits meanwhile cannot interfere
@@ -2083,7 +2147,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             var points = await Task.Run(() => AutoLevel.AnalyseAsync(snapshot, new AutoLevelSettings()));
             if (points.Count == 0)
             {
-                StatusText.Text = "Voice and music never play at the same time – the volume automation was not changed.";
+                StatusText.Text = L.T("Voice and music never play at the same time – the volume automation was not changed.");
                 return;
             }
             // one undo step: clear + add happen together (the undo manager coalesces the burst)
@@ -2091,12 +2155,12 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             foreach (var (time, level) in points) _project.MusicAutomation.Add(new VolumePoint { Time = time, Level = level });
             int changes = Math.Max(0, (points.Count - 1) / 2);
             StatusText.Text = changes == 0
-                ? $"Music levelled to the voice: constant {points[0].Level * 100:0} % – the voice keeps an even loudness."
-                : $"Music levelled to the voice: start at {points[0].Level * 100:0} %, {changes} soft change(s) where the voice gets louder or quieter. Undo with Ctrl+Z.";
+                ? L.F("Music levelled to the voice: constant {0:0} % – the voice keeps an even loudness.", points[0].Level * 100)
+                : L.F("Music levelled to the voice: start at {0:0} %, {1} soft change(s) where the voice gets louder or quieter. Undo with Ctrl+Z.", points[0].Level * 100, changes);
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Levelling failed: " + ex.Message;
+            StatusText.Text = L.T("Levelling failed: ") + ex.Message;
         }
         finally
         {
@@ -2109,7 +2173,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         if (_project.MusicAutomation.Count == 0) return;
         _project.MusicAutomation.Clear();
-        StatusText.Text = "Music volume automation cleared.";
+        StatusText.Text = L.T("Music volume automation cleared.");
     }
 
     private void FitMusic_Click(object sender, RoutedEventArgs e)
@@ -2171,7 +2235,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         if (_project.VideoClips.Count == 0)
         {
-            MessageBox.Show(this, "There is no video yet – record or import a video first.", AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, L.T("There is no video yet – record or import a video first."), AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
             return null;
         }
         if (_snapshotBusy || !EnsureFfmpeg()) return null;
@@ -2186,7 +2250,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "The frame could not be rendered.\n\n" + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, L.T("The frame could not be rendered.\n\n") + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
             return null;
         }
         finally
@@ -2210,8 +2274,8 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         var stamp = TimeSpan.FromSeconds(at).ToString(@"m\-ss\.ff", System.Globalization.CultureInfo.InvariantCulture);
         var dlg = new SaveFileDialog
         {
-            Title = "Save frame as PNG",
-            Filter = "PNG image (*.png)|*.png",
+            Title = L.T("Save frame as PNG"),
+            Filter = L.T("PNG image (*.png)|*.png"),
             InitialDirectory = folder,
             FileName = $"{baseName} {stamp}.png",
         };
@@ -2221,11 +2285,11 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             FrameSnapshot.SavePng(image, dlg.FileName);
             settings.LastSnapshotFolder = Path.GetDirectoryName(dlg.FileName);
             settings.Save();
-            StatusText.Text = $"Frame saved: {Path.GetFileName(dlg.FileName)} ({image.PixelWidth} × {image.PixelHeight})";
+            StatusText.Text = L.F("Frame saved: {0} ({1} × {2})", Path.GetFileName(dlg.FileName), image.PixelWidth, image.PixelHeight);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "The image could not be saved.\n\n" + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, L.T("The image could not be saved.\n\n") + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -2236,11 +2300,11 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         try
         {
             Clipboard.SetImage(image);
-            StatusText.Text = $"Frame copied to the clipboard ({image.PixelWidth} × {image.PixelHeight}).";
+            StatusText.Text = L.F("Frame copied to the clipboard ({0} × {1}).", image.PixelWidth, image.PixelHeight);
         }
         catch (Exception ex)
         {
-            StatusText.Text = "The clipboard is busy – please try again. " + ex.Message;
+            StatusText.Text = L.T("The clipboard is busy – please try again. ") + ex.Message;
         }
     }
 
@@ -2281,12 +2345,12 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         if (!ConfirmDiscardChanges()) return;
         LoadProject(new Project(), null);
-        StatusText.Text = "New project.";
+        StatusText.Text = L.T("New project.");
     }
 
     private void Open_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Filter = ProjectFilter, Title = "Open project" };
+        var dlg = new OpenFileDialog { Filter = ProjectFilter, Title = L.T("Open project") };
         if (dlg.ShowDialog(this) == true) OpenProject(dlg.FileName);
     }
 
@@ -2301,13 +2365,13 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             AppSettings.Current.AddRecentProject(path);
             RefreshRecentProjects();
             if (missing.Count > 0)
-                MessageBox.Show(this, "These media files are missing and will not be shown or rendered:\n\n" + string.Join("\n", missing),
+                MessageBox.Show(this, L.T("These media files are missing and will not be shown or rendered:\n\n") + string.Join("\n", missing),
                     AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
-            StatusText.Text = $"Opened {Path.GetFileName(path)}.";
+            StatusText.Text = L.F("Opened {0}.", Path.GetFileName(path));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "The project could not be opened.\n\n" + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, L.T("The project could not be opened.\n\n") + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -2330,8 +2394,8 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         var name = Path.GetFileNameWithoutExtension(path);
         var folder = Path.GetDirectoryName(path) ?? "";
         DateTime saved = File.GetLastWriteTime(path);
-        string when = saved.Date == DateTime.Today ? $"today {saved:HH:mm}"
-                    : saved.Date == DateTime.Today.AddDays(-1) ? $"yesterday {saved:HH:mm}"
+        string when = saved.Date == DateTime.Today ? L.F("today {0:HH:mm}", saved)
+                    : saved.Date == DateTime.Today.AddDays(-1) ? L.F("yesterday {0:HH:mm}", saved)
                     : saved.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
 
         var grid = new Grid();
@@ -2364,23 +2428,23 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             MinWidth = 420,
             Tag = path,
         };
-        Super.SetCaption(button, "Open " + name);
-        Super.SetDescription(button, "Opens this recently used project and continues editing where you left off.\n" + path);
-        Super.SetTip(button, "Right-click to remove the project from this list (the file itself is not deleted).");
+        Super.SetCaption(button, L.T("Open ") + name);
+        Super.SetDescription(button, L.T("Opens this recently used project and continues editing where you left off.\n") + path);
+        Super.SetTip(button, L.T("Right-click to remove the project from this list (the file itself is not deleted)."));
         button.Click += (_, _) =>
         {
             if (File.Exists(path)) OpenProject(path);
             else
             {
-                MessageBox.Show(this, "The project file no longer exists:\n" + path, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, L.T("The project file no longer exists:\n") + path, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
                 AppSettings.Current.RemoveRecentProject(path);
                 RefreshRecentProjects();
             }
         };
 
-        var remove = new MenuItem { Header = "Remove from list", Icon = new TextBlock { Text = "\uE711", Style = (Style)FindResource("Icon"), FontSize = 12 } };
+        var remove = new MenuItem { Header = L.T("Remove from list"), Icon = new TextBlock { Text = "\uE711", Style = (Style)FindResource("Icon"), FontSize = 12 } };
         remove.Click += (_, _) => { AppSettings.Current.RemoveRecentProject(path); RefreshRecentProjects(); };
-        var showFolder = new MenuItem { Header = "Show in Explorer", Icon = new TextBlock { Text = "\uE8B7", Style = (Style)FindResource("Icon"), FontSize = 12 } };
+        var showFolder = new MenuItem { Header = L.T("Show in Explorer"), Icon = new TextBlock { Text = "\uE8B7", Style = (Style)FindResource("Icon"), FontSize = 12 } };
         showFolder.Click += (_, _) =>
         {
             try { System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{path}\""); } catch { /* ignore */ }
@@ -2398,8 +2462,8 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         WorkFolderText.Text = current;
         WorkFolderText.ToolTip = current;
         var free = AppSettings.FreeSpaceText(current);
-        WorkFolderInfo.Text = (isDefault ? "Default folder" : "Custom folder") + (free.Length > 0 ? " · " + free : "")
-                              + " · recordings, previews, caches";
+        WorkFolderInfo.Text = (isDefault ? L.T("Default folder") : L.T("Custom folder")) + (free.Length > 0 ? " · " + free : "")
+                              + L.T(" · recordings, previews, caches");
         ResetWorkFolderButton.IsEnabled = !isDefault;
     }
 
@@ -2407,7 +2471,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         var dlg = new OpenFolderDialog
         {
-            Title = "Choose the working folder for recordings, previews and caches",
+            Title = L.T("Choose the working folder for recordings, previews and caches"),
             InitialDirectory = AppSettings.WorkFolderPath,
         };
         bool ok = dlg.ShowDialog(this) == true;
@@ -2416,13 +2480,13 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
 
         if (!AppSettings.IsWritable(dlg.FolderName, out var error))
         {
-            MessageBox.Show(this, "Files cannot be created in this folder:\n" + error, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, L.T("Files cannot be created in this folder:\n") + error, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         AppSettings.Current.WorkFolder = dlg.FolderName;
         AppSettings.Current.Save();
         UpdateWorkFolderDisplay();
-        StatusText.Text = $"New recordings are now stored in {AppSettings.RecordingsFolder}.";
+        StatusText.Text = L.F("New recordings are now stored in {0}.", AppSettings.RecordingsFolder);
     }
 
     private void OpenWorkFolder_Click(object sender, RoutedEventArgs e)
@@ -2436,7 +2500,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         AppSettings.Current.WorkFolder = null;
         AppSettings.Current.Save();
         UpdateWorkFolderDisplay();
-        StatusText.Text = $"New recordings are stored in the default folder again ({AppSettings.RecordingsFolder}).";
+        StatusText.Text = L.F("New recordings are stored in the default folder again ({0}).", AppSettings.RecordingsFolder);
     }
 
     private void Save_Click(object sender, RoutedEventArgs e) => SaveProject(saveAs: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
@@ -2446,7 +2510,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         var path = _projectPath;
         if (saveAs || path == null)
         {
-            var dlg = new SaveFileDialog { Filter = ProjectFilter, FileName = "My recording" + AppInfo.ProjectExtension, Title = "Save project" };
+            var dlg = new SaveFileDialog { Filter = ProjectFilter, FileName = L.T("My recording") + AppInfo.ProjectExtension, Title = L.T("Save project") };
             if (dlg.ShowDialog(this) != true) return false;
             path = dlg.FileName;
         }
@@ -2461,12 +2525,12 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             UpdateTitle();
             AppSettings.Current.AddRecentProject(path);
             RefreshRecentProjects();
-            StatusText.Text = $"Saved {Path.GetFileName(path)}.";
+            StatusText.Text = L.F("Saved {0}.", Path.GetFileName(path));
             return true;
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "The project could not be saved.\n\n" + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, L.T("The project could not be saved.\n\n") + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
     }
@@ -2493,9 +2557,9 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         // 1) unsaved project changes (first, so a repaired recording is added to the restored project)
         if (Recovery.FindAutosave() is { } auto)
         {
-            string name = auto.Info.ProjectPath != null ? Path.GetFileName(auto.Info.ProjectPath) : "an unsaved project";
+            string name = auto.Info.ProjectPath != null ? Path.GetFileName(auto.Info.ProjectPath) : L.T("an unsaved project");
             var r = MessageBox.Show(this,
-                $"AF.DVR was not closed properly. Restore the automatically saved state of {name} from {auto.Info.SavedAt:g}?",
+                L.F("AF.DVR was not closed properly. Restore the automatically saved state of {0} from {1:g}?", name, auto.Info.SavedAt),
                 AppInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r == MessageBoxResult.Yes)
             {
@@ -2505,11 +2569,11 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                     LoadProject(p, auto.Info.ProjectPath);
                     _dirty = true;
                     UpdateTitle();
-                    StatusText.Text = "Project restored – save it to keep the changes.";
+                    StatusText.Text = L.T("Project restored – save it to keep the changes.");
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "The automatically saved project could not be restored.\n\n" + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(this, L.T("The automatically saved project could not be restored.\n\n") + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
             else Recovery.DeleteAutosave();
@@ -2520,13 +2584,13 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         if (interrupted.Count > 0 && Ffmpeg.IsAvailable)
         {
             var r = MessageBox.Show(this,
-                $"AF.DVR was closed during a recording. {interrupted.Count} recorded part(s) were found:\n\n" +
+                L.F("AF.DVR was closed during a recording. {0} recorded part(s) were found:\n\n", interrupted.Count) +
                 string.Join("\n", interrupted.Select(i => "• " + Path.GetFileName(i.Path))) +
-                "\n\nRepair them and add them to the timeline?\n(No = keep the files in the recordings folder, Cancel = ask again next time)",
+                L.T("\n\nRepair them and add them to the timeline?\n(No = keep the files in the recordings folder, Cancel = ask again next time)"),
                 AppInfo.Name, MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
             if (r == MessageBoxResult.Yes)
             {
-                ShowBusy("Repairing the interrupted recording …", cancellable: false);
+                ShowBusy(L.T("Repairing the interrupted recording …"), cancellable: false);
                 var files = new List<(string, IReadOnlyList<AudioStreamInfo>?, RecordedCamera?)>();
                 try
                 {
@@ -2542,7 +2606,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
                 finally { HideBusy(); }
                 await AddVideoFilesAsync(files);
                 Recovery.ClearJournal();
-                StatusText.Text = "Interrupted recording restored – check the lip sync of the camera if the end looks off.";
+                StatusText.Text = L.T("Interrupted recording restored – check the lip sync of the camera if the end looks off.");
             }
             else if (r == MessageBoxResult.No) Recovery.ClearJournal();
         }
@@ -2551,7 +2615,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     private bool ConfirmDiscardChanges()
     {
         if (!IsDirty) return true;
-        var r = MessageBox.Show(this, "Do you want to save the changes to the current project?", AppInfo.Name,
+        var r = MessageBox.Show(this, L.T("Do you want to save the changes to the current project?"), AppInfo.Name,
             MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         return r switch
         {
@@ -2565,7 +2629,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
     {
         if (_project.VideoClips.Count == 0)
         {
-            MessageBox.Show(this, "There is nothing to export yet – record or import a video first.", AppInfo.Name,
+            MessageBox.Show(this, L.T("There is nothing to export yet – record or import a video first."), AppInfo.Name,
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -2589,9 +2653,9 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         }
         else
         {
-            FfmpegStatus.Text = "FFmpeg not found";
-            FfmpegWarning.Text = "FFmpeg was not found. Put ffmpeg.exe next to " + AppInfo.ExeName + " (or in a subfolder \"ffmpeg\"), " +
-                                 "or install it with:  winget install Gyan.FFmpeg";
+            FfmpegStatus.Text = L.T("FFmpeg not found");
+            FfmpegWarning.Text = L.T("FFmpeg was not found. Put ffmpeg.exe next to ") + AppInfo.ExeName + L.T(" (or in a subfolder \"ffmpeg\"), ") +
+                                 L.T("or install it with:  winget install Gyan.FFmpeg");
             FfmpegWarning.Visibility = Visibility.Visible;
         }
     }
@@ -2603,11 +2667,11 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
         if (Ffmpeg.IsAvailable) { UpdateFfmpegStatus(); return true; }
 
         var r = MessageBox.Show(this,
-            AppInfo.Name + " uses FFmpeg for recording and rendering, but ffmpeg.exe was not found.\n\n" +
-            "Install it with \"winget install Gyan.FFmpeg\" or download it from ffmpeg.org.\n\n" +
-            "Do you want to locate ffmpeg.exe now?", "FFmpeg required", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            AppInfo.Name + L.T(" uses FFmpeg for recording and rendering, but ffmpeg.exe was not found.\n\n") +
+            L.T("Install it with \"winget install Gyan.FFmpeg\" or download it from ffmpeg.org.\n\n") +
+            L.T("Do you want to locate ffmpeg.exe now?"), L.T("FFmpeg required"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (r != MessageBoxResult.Yes) return false;
-        var dlg = new OpenFileDialog { Filter = "ffmpeg.exe|ffmpeg.exe|Programs|*.exe", Title = "Locate ffmpeg.exe" };
+        var dlg = new OpenFileDialog { Filter = "ffmpeg.exe|ffmpeg.exe|Programs|*.exe", Title = L.T("Locate ffmpeg.exe") };
         if (dlg.ShowDialog(this) != true) return false;
         Ffmpeg.Reset(dlg.FileName);
         AppSettings.Current.FfmpegPath = dlg.FileName;
@@ -2673,7 +2737,7 @@ public partial class MainWindow : Window, ITimelineHost, BrandWindow.IBrandActio
             case Key.Z: AddZoomAt(Timeline.Playhead); e.Handled = true; break;
             case Key.H when _selected is CameraClip hc:
                 hc.Hidden = !hc.Hidden;
-                StatusText.Text = hc.Hidden ? "Camera hidden in this part." : "Camera shown in this part.";
+                StatusText.Text = hc.Hidden ? L.T("Camera hidden in this part.") : L.T("Camera shown in this part.");
                 e.Handled = true;
                 break;
             case Key.Delete or Key.Back: DeleteSelected(); e.Handled = true; break;

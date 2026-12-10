@@ -20,7 +20,7 @@ public partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
-        SubtitleText.Text = $"{AppInfo.ShortName}  ·  Version {AppInfo.Version}";
+        SubtitleText.Text = L.F("{0}  ·  Version {1}", AppInfo.ShortName, AppInfo.Version);
         CopyrightText.Text = $"© {DateTime.Now.Year} Heiko Mueller, Softwaredevelopment";
         Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() => StartScroll(firstRun: true)), System.Windows.Threading.DispatcherPriority.Loaded);
         // Esc closes via the Close button (IsCancel)

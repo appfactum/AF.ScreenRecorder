@@ -49,7 +49,7 @@ public static class BackgroundMatting
             {
                 await dst.WriteAsync(buffer.AsMemory(0, n), ct);
                 done += n;
-                progress?.Report((Math.Min(1, done / (double)total), $"Downloading the AI model … {done / 1048576.0:0.0} / {total / 1048576.0:0.0} MB"));
+                progress?.Report((Math.Min(1, done / (double)total), L.F("Downloading the AI model … {0:0.0} / {1:0.0} MB", done / 1048576.0, total / 1048576.0)));
             }
         }
         File.Move(tmp, ModelPath, true);
@@ -62,10 +62,10 @@ public static class BackgroundMatting
     public static async Task<string> CreateMaskAsync(MediaSource source, IProgress<(double Value, string Text)>? progress, CancellationToken ct)
     {
         if (source.CameraPath is not { } camera || !File.Exists(camera))
-            throw new FileNotFoundException("The camera recording of this clip was not found.", source.CameraPath);
+            throw new FileNotFoundException(L.T("The camera recording of this clip was not found."), source.CameraPath);
 
         await EnsureModelAsync(progress, ct);
-        progress?.Report((0, "Loading the AI model …"));
+        progress?.Report((0, L.T("Loading the AI model …")));
 
         int camW = Math.Max(2, source.CameraWidth), camH = Math.Max(2, source.CameraHeight);
         int w = AnalyseWidth, h = Math.Max(16, (int)Math.Round(AnalyseWidth * camH / (double)camW / 2) * 2);
@@ -163,15 +163,15 @@ public static class BackgroundMatting
                     double done = Math.Min(1, frame / (double)expectedFrames);
                     double perFrame = sw.Elapsed.TotalSeconds / frame;
                     var left = TimeSpan.FromSeconds(Math.Max(0, (expectedFrames - frame) * perFrame));
-                    progress?.Report((done, $"Separating the person from the background … {done * 100:0} %  (about {left:m\\:ss} left)"));
+                    progress?.Report((done, L.F("Separating the person from the background … {0:0} %  (about {1:m\\:ss} left)", done * 100, left)));
                 }
             }
             outStream.Flush();
             enc.StandardInput.Close();
             dec.WaitForExit();
             enc.WaitForExit();
-            if (frame == 0) throw new FfmpegException("The camera recording could not be decoded.", decErr.Result);
-            if (enc.ExitCode != 0) throw new FfmpegException("The mask could not be written.", encErr.Result);
+            if (frame == 0) throw new FfmpegException(L.T("The camera recording could not be decoded."), decErr.Result);
+            if (enc.ExitCode != 0) throw new FfmpegException(L.T("The mask could not be written."), encErr.Result);
         }
         catch
         {

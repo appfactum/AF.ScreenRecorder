@@ -30,6 +30,8 @@ background music, and export it as MP4. Free and open source.
    - import MP3 files with fades and volume control
    #### Export in one click
    - MP4 for every player – or any frame as PNG
+   #### English and German
+   - switch the whole user interface with the globe button in the title bar – instantly, no restart
 
 ## Screenshots 
 <picture>
@@ -140,7 +142,8 @@ src/AF.ScreenRecorder
 ├─ AppInfo.cs       Product names, file extension
 ├─ Assets/          Icon, logo
 ├─ Models/          Project, VideoClip, TextClip, AudioClip, CameraClip/CameraMath, VoiceEnhancement, Transitions, TimelineMath (single source of truth for clip positions)
-├─ Services/        Ffmpeg (locating/running), ScreenRecorder, Audio/ (WASAPI capture, device list, pipe feeder), RenderService (filter graph), TextBoxRenderer,
+├─ Resources/       Strings.de.json (German user interface texts)
+├─ Services/        Localization (L, {l:T}), Ffmpeg (locating/running), ScreenRecorder, Audio/ (WASAPI capture, device list, pipe feeder), RenderService (filter graph), TextBoxRenderer,
 │                   CameraCapture (camera list, camera recording), CameraOverlayRenderer (picture in picture),
 │                   VoiceAnalysis (noise/loudness), LiveVoicePlayer (live monitoring of the voice chain),
 │                   MediaServices (probe, thumbnails, waveform, frame grabber), UndoManager, AppSettings
@@ -156,6 +159,12 @@ src/AF.ScreenRecorder
 **Shapes:** `ShapeRenderer` draws preview and export identically; on export, every shape is rendered at export resolution as a tightly cropped PNG (spotlights full-frame) and shown with alpha fades via `overlay … enable=`.
 
 **Click effects:** `ClickEffectRenderer` draws the animation; for the export it is rendered once per click type as a short PNG sequence and placed at each click's time and position via `-itsoffset` + `overlay … eof_action=pass` (max. 400 effects per export). The clicks are stored as `*.clicks.json` next to each recording.
+
+**Languages (English / German):** The English text is the key. XAML uses `Text="{l:T 'Delete Clip'}"` (a live binding,
+so the text changes immediately when the language is switched), code uses `L.T("…")` and `L.F("… {0} …", value)`;
+shortcuts go through `L.Keys("Ctrl+D")` (→ "Strg+D"). The German texts are in `Resources/Strings.de.json`
+(English → German, embedded in the EXE); a missing entry simply stays English. The language button in the custom title
+bar switches it; the choice is stored in the settings (first start: the Windows display language).
 
 **Render pipeline:** Every clip is its own FFmpeg input (fast seeking), is normalized to the output size/FPS
 and trimmed exactly to its length; clips are joined with `xfade` (transition) or `concat` (hard cut),
