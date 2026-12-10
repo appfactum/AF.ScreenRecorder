@@ -11,7 +11,7 @@ namespace AF.ScreenRecorder;
 /// <summary>
 /// User interface language (English / German), switchable at runtime.
 /// The English text is the key: <c>L.T("Delete")</c> returns "Löschen" in German.
-/// German texts come from the embedded resource <c>Resources/Strings.de.json</c> (English → German);
+/// German texts come from the embedded resource <c>Resources/German.json</c> (English → German);
 /// a text that is missing there stays English.
 /// </summary>
 public sealed class L : INotifyPropertyChanged
@@ -106,7 +106,7 @@ public sealed class L : INotifyPropertyChanged
         if (_german.Count > 0) return;
         try
         {
-            using var stream = typeof(L).Assembly.GetManifestResourceStream("AF.ScreenRecorder.Resources.Strings.de.json");
+            using var stream = typeof(L).Assembly.GetManifestResourceStream("AF.ScreenRecorder.Resources.German.json");
             if (stream == null) return;
             var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(stream);
             if (dict != null) _german = new Dictionary<string, string>(dict, StringComparer.Ordinal);

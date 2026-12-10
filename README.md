@@ -146,7 +146,7 @@ src/AF.ScreenRecorder
 ├─ AppInfo.cs       Product names, file extension
 ├─ Assets/          Icon, logo
 ├─ Models/          Project, VideoClip, TextClip, AudioClip, CameraClip/CameraMath, VoiceEnhancement, Transitions, TimelineMath (single source of truth for clip positions)
-├─ Resources/       Strings.de.json (German user interface texts)
+├─ Resources/       German.json (German user interface texts)
 ├─ Services/        Localization (L, {l:T}), Ffmpeg (locating/running), ScreenRecorder, Audio/ (WASAPI capture, device list, pipe feeder), RenderService (filter graph), TextBoxRenderer,
 │                   CameraCapture (camera list, camera recording), CameraOverlayRenderer (picture in picture),
 │                   VoiceAnalysis (noise/loudness), LiveVoicePlayer (live monitoring of the voice chain),
@@ -166,7 +166,7 @@ src/AF.ScreenRecorder
 
 **Languages (English / German):** The English text is the key. XAML uses `Text="{l:T 'Delete Clip'}"` (a live binding,
 so the text changes immediately when the language is switched), code uses `L.T("…")` and `L.F("… {0} …", value)`;
-shortcuts go through `L.Keys("Ctrl+D")` (→ "Strg+D"). The German texts are in `Resources/Strings.de.json`
+shortcuts go through `L.Keys("Ctrl+D")` (→ "Strg+D"). The German texts are in `Resources/German.json`
 (English → German, embedded in the EXE); a missing entry simply stays English. The language button in the custom title
 bar switches it; the choice is stored in the settings (first start: the Windows display language).
 
