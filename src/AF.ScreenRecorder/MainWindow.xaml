@@ -1,0 +1,1939 @@
+<Window x:Class="AF.ScreenRecorder.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:AF.ScreenRecorder.Controls"
+        xmlns:m="clr-namespace:AF.ScreenRecorder.Models"
+        xmlns:local="clr-namespace:AF.ScreenRecorder"
+        Title="AF.SCREENRECORDER · AF.DVR - 1" Icon="Assets/AppIcon.ico" Width="1440" Height="900" MinWidth="1000" MinHeight="680"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Bg0Brush}"
+        Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource UiFont}" FontSize="13"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <c:NotConverter x:Key="Not"/>
+        <c:NotToVisibilityConverter x:Key="NotToVis"/>
+        <c:PercentConverter x:Key="Percent"/>
+        <c:ShapeIconConverter x:Key="ShapeIcon"/>
+        <c:BoolTextConverter x:Key="LineHeader" TrueText="LINE" FalseText="OUTLINE"/>
+        <c:TimecodeConverter x:Key="Timecode"/>
+
+        <Style x:Key="PanelTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="ToolbarSeparator" TargetType="Border">
+            <Setter Property="Width" Value="1"/>
+            <Setter Property="Margin" Value="8,10"/>
+            <Setter Property="Background" Value="{StaticResource BorderBrush}"/>
+        </Style>
+
+        <Style x:Key="TrackHeader" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Bg2Brush}"/>
+            <Setter Property="CornerRadius" Value="0,6,6,0"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+
+        <!-- ================= Properties: video clip ================= -->
+        <DataTemplate DataType="{x:Type m:VideoClip}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="{StaticResource AccentSoftBrush}" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE714;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentLightBrush}"/>
+                    </Border>
+                    <TextBlock Text="{Binding DisplayTitle}" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="{Binding SourceName}" Foreground="{StaticResource TextDimBrush}" Margin="38,2,0,0" TextTrimming="CharacterEllipsis"
+                           Visibility="{Binding IsBlack, Converter={StaticResource NotToVis}}"/>
+
+                <!-- black clip: only a length -->
+                <StackPanel Visibility="{Binding IsBlack, Converter={StaticResource BoolToVis}}">
+                    <Border Background="{StaticResource Bg2Brush}" CornerRadius="8" Padding="12" Margin="0,14,0,0">
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" LineHeight="19" FontSize="12.5"
+                                   Text="A black picture without sound – e.g. for a title, a pause or narration. Drag a voice clip onto it to export your voice together with it. Text boxes, shapes and music are shown on top as usual."/>
+                    </Border>
+                    <TextBlock Text="LENGTH" Style="{StaticResource SectionHeader}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Duration" Style="{StaticResource FieldLabel}"/>
+                        <c:NumericBox Grid.Column="1" Value="{Binding EditableDuration}" Minimum="0.2" Maximum="3600" Increment="0.5" Decimals="2" Suffix=" s"
+                                      c:Super.Caption="Black Clip Duration"
+                                      c:Super.Description="How long the black picture is shown. The following clips move accordingly."
+                                      c:Super.Tip="You can also drag the right edge of the black clip on the timeline – or drag the next clip to the right to open a gap."/>
+                    </Grid>
+                    <TextBlock Text="COLOR" Style="{StaticResource SectionHeader}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Fill" Style="{StaticResource FieldLabel}"/>
+                        <c:ColorPicker Grid.Column="1" ColorHex="{Binding Color}"
+                                       c:Super.Caption="Clip Color"
+                                       c:Super.Description="Colour of this clip – black for a pause, your brand colour for an intro, outro or chapter title."
+                                       c:Super.Tip="The brand kit (toolbar) inserts coloured intro and outro clips with one click."/>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsBlack, Converter={StaticResource NotToVis}}">
+                <TextBlock Text="CUT (SECONDS IN SOURCE)" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Start" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding In}" Minimum="0" Maximum="{Binding SourceDuration}" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Clip Start"
+                                  c:Super.Description="Where this clip begins inside the recording. Increasing the value cuts away the beginning."
+                                  c:Super.Tip="You can also drag the left edge of the clip on the timeline."/>
+                    <TextBlock Grid.Row="2" Text="End" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Out}" Minimum="0" Maximum="{Binding SourceDuration}" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Clip End"
+                                  c:Super.Description="Where this clip ends inside the recording. Decreasing the value cuts away the end."
+                                  c:Super.Tip="You can also drag the right edge of the clip on the timeline."/>
+                    <TextBlock Grid.Row="4" Text="Length" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" VerticalAlignment="Center"
+                               Text="{Binding Duration, Converter={StaticResource Timecode}}"/>
+                </Grid>
+                </StackPanel>
+
+                <TextBlock Text="TRANSITION INTO THIS CLIP" Style="{StaticResource SectionHeader}"/>
+                <TextBlock Text="The first clip has no predecessor, so it cannot have a transition." TextWrapping="Wrap"
+                           Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,8"
+                           Visibility="{Binding IsFirst, Converter={StaticResource BoolToVis}}"/>
+                <ComboBox ItemsSource="{x:Static m:TransitionCatalog.All}" DisplayMemberPath="Name" SelectedValuePath="Kind"
+                          SelectedValue="{Binding Transition}" IsEnabled="{Binding IsFirst, Converter={StaticResource Not}}"
+                          c:Super.Caption="Transition"
+                          c:Super.Description="Effect used to change from the previous clip to this one. The two clips overlap for the duration of the transition."
+                          c:Super.Tip="Click the round marker between two clips on the timeline to pick a transition quickly."/>
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Duration" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding TransitionDuration}" Minimum="0.1" Maximum="5" Increment="0.1" Decimals="1" Suffix=" s"
+                                  IsEnabled="{Binding IsFirst, Converter={StaticResource Not}}"
+                                  c:Super.Caption="Transition Duration"
+                                  c:Super.Description="How long the transition takes. It is automatically shortened if one of the clips is too short."
+                                  c:Super.Tip="0.5 – 1 second usually looks best for screen recordings."/>
+                </Grid>
+
+                <StackPanel Visibility="{Binding IsBlack, Converter={StaticResource NotToVis}}">
+                <TextBlock Text="SOUND" Style="{StaticResource SectionHeader}"/>
+                <TextBlock Text="This clip has no sound. Enable system audio or the microphone in the recording options to record sound."
+                           TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}"
+                           Visibility="{Binding HasAudio, Converter={StaticResource NotToVis}}"/>
+                <Grid Visibility="{Binding HasSound, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="52"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="System" Style="{StaticResource FieldLabel}"/>
+                    <Slider Grid.Column="1" Minimum="0" Maximum="200" SmallChange="1" LargeChange="10"
+                            Value="{Binding Volume, Converter={StaticResource Percent}}"
+                            c:Super.Caption="System Audio Volume"
+                            c:Super.Description="Loudness of the recorded system sound (or the original sound of an imported video) in this clip. 0 % mutes it."
+                            c:Super.Tip="Use 'Apply to all clips' below to give every section the same level."/>
+                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="{Binding Volume, Converter={StaticResource Percent}, StringFormat={}{0:0} %}"/>
+                </Grid>
+                <Grid Visibility="{Binding HasMic, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="52"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Microphone" Style="{StaticResource FieldLabel}"/>
+                    <Slider Grid.Column="1" Minimum="0" Maximum="200" SmallChange="1" LargeChange="10"
+                            Value="{Binding MicVolume, Converter={StaticResource Percent}}"
+                            c:Super.Caption="Microphone Volume"
+                            c:Super.Description="Loudness of your recorded voice in this clip. 0 % mutes the microphone for this section only."
+                            c:Super.Tip="Raise the voice and lower the system sound when you explain something over a noisy demo."/>
+                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="{Binding MicVolume, Converter={StaticResource Percent}, StringFormat={}{0:0} %}"/>
+                </Grid>
+                <Button Click="MoveMicToVoiceTrack_Click" HorizontalAlignment="Left" Margin="0,0,0,6"
+                        Visibility="{Binding HasMic, Converter={StaticResource BoolToVis}}"
+                        c:Super.Caption="Move Microphone to Voice Track"
+                        c:Super.Description="Puts the microphone of this recording onto the separate voice track, where it can be trimmed, split and edited on its own. It still follows every cut of the video."
+                        c:Super.Tip="For new recordings, switch on 'Voice track' in the bar below the selected recording area.">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE720;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Move mic to voice track"/></StackPanel>
+                </Button>
+                <Button Click="ApplyVolumeToAll_Click" HorizontalAlignment="Left"
+                        Visibility="{Binding HasAudio, Converter={StaticResource BoolToVis}}"
+                        c:Super.Caption="Apply to All Clips"
+                        c:Super.Description="Uses the system audio and microphone volume of this clip for every clip on the video track."
+                        c:Super.Tip="The sound follows every cut and is cross-faded together with the picture at transitions.">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE767;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Apply to all clips"/></StackPanel>
+                </Button>
+                </StackPanel>
+
+                <TextBlock Text="ACTIONS" Style="{StaticResource SectionHeader}"/>
+                <WrapPanel>
+                    <Button Click="Split_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Split at Playhead" c:Super.Description="Cuts this clip into two clips at the red playhead."
+                            c:Super.Tip="Split twice and delete the middle part to remove a section." c:Super.Shortcut="S">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C6;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Split"/></StackPanel>
+                    </Button>
+                    <Button Click="Delete_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Delete Clip" c:Super.Description="Removes this clip from the timeline. The following clips move up."
+                            c:Super.Tip="Undo with Ctrl+Z if you deleted too much." c:Super.Shortcut="Del">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Delete"/></StackPanel>
+                    </Button>
+                </WrapPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" Margin="0,6,0,0"
+                           Text="Drag a clip sideways on the timeline to change the order of the sections. Drag it to the right (or hold Shift) to open a gap – it is filled with a black clip."/>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ================= Properties: text box ================= -->
+        <DataTemplate DataType="{x:Type m:TextClip}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="#33F2A93B" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE8D2;" Style="{StaticResource Icon}" Foreground="{StaticResource TextTrackBrush}"/>
+                    </Border>
+                    <TextBlock Text="Text Box" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Text="TEXT" Style="{StaticResource SectionHeader}"/>
+                <TextBox x:Name="TextEditor" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                         MinHeight="72" MaxHeight="160" VerticalScrollBarVisibility="Auto" Loaded="TextEditor_Loaded"
+                         c:Super.Caption="Text"
+                         c:Super.Description="The text shown in the box. The font size is chosen automatically: as large as possible while the whole text still fits."
+                         c:Super.Tip="Press Enter for a line break. Shorter texts appear larger."/>
+
+                <TextBlock Text="FONT" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox ItemsSource="{x:Static local:FontCatalog.Names}" Text="{Binding FontFamily, UpdateSourceTrigger=PropertyChanged}" IsEditable="True"
+                              ItemTemplate="{StaticResource FontItemTemplate}" VirtualizingPanel.IsVirtualizing="True"
+                              c:Super.Caption="Font"
+                              c:Super.Description="Font of this text box. All fonts installed in Windows can be used."
+                              c:Super.Tip="Set the font once in the brand kit and apply it to all text boxes with one click."/>
+                    <CheckBox Grid.Column="1" Content="Bold" IsChecked="{Binding Bold}" Margin="10,0,0,0" VerticalAlignment="Center"
+                              c:Super.Caption="Bold Text"
+                              c:Super.Description="Shows the text in bold. Off = semi-bold, which is easier to read in small boxes."/>
+                </Grid>
+
+                <TextBlock Text="ALIGNMENT IN BOX" Style="{StaticResource SectionHeader}"/>
+                <c:AlignmentPicker HAlign="{Binding HAlign}" VAlign="{Binding VAlign}"/>
+
+                <TextBlock Text="COLORS" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Background" Style="{StaticResource FieldLabel}"/>
+                    <c:ColorPicker Grid.Column="1" ColorHex="{Binding Background}"
+                                   c:Super.Caption="Background Color"
+                                   c:Super.Description="Fill color of the box. Lower the opacity to let the video shine through."
+                                   c:Super.Tip="An opacity of about 85 % keeps the text readable on busy screens."/>
+                    <TextBlock Grid.Row="2" Text="Text" Style="{StaticResource FieldLabel}"/>
+                    <c:ColorPicker Grid.Row="2" Grid.Column="1" ColorHex="{Binding Foreground}"
+                                   c:Super.Caption="Text Color"
+                                   c:Super.Description="Color of the text inside the box."
+                                   c:Super.Tip="Choose a strong contrast to the background color."/>
+                </Grid>
+
+                <TextBlock Text="POSITION &amp; SIZE (VIDEO PIXELS)" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="22"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="22"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="X" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding X}" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Left Position" c:Super.Description="Distance of the box from the left edge of the video."
+                                  c:Super.Tip="Drag the box in the preview – it snaps to the edges and the centre."/>
+                    <TextBlock Grid.Column="3" Text="Y" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="4" Value="{Binding Y}" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Top Position" c:Super.Description="Distance of the box from the top edge of the video."
+                                  c:Super.Tip="Select the box in the preview and use the arrow keys to nudge it (Shift = 10 px)."/>
+                    <TextBlock Grid.Row="2" Text="W" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Width}" Minimum="16" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Width" c:Super.Description="Width of the box. The text is re-fitted automatically."
+                                  c:Super.Tip="Drag the handles of the selected box in the preview. Hold Shift to keep the proportions."/>
+                    <TextBlock Grid.Row="2" Grid.Column="3" Text="H" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="4" Value="{Binding Height}" Minimum="16" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Height" c:Super.Description="Height of the box. The text is re-fitted automatically."
+                                  c:Super.Tip="A flat, wide box gives a classic subtitle look."/>
+                </Grid>
+                <TextBlock Text="Quick layouts" Style="{StaticResource FieldLabel}" Margin="0,10,0,6"/>
+                <UniformGrid Columns="4">
+                    <Button Tag="lower" Click="TextPreset_Click" Margin="0,0,4,0" Padding="4,6"
+                            c:Super.Caption="Lower Third" c:Super.Description="Wide box in the lower part of the video – the classic caption position.">
+                        <TextBlock Text="Lower" FontSize="11"/>
+                    </Button>
+                    <Button Tag="center" Click="TextPreset_Click" Margin="0,0,4,0" Padding="4,6"
+                            c:Super.Caption="Centered Title" c:Super.Description="Large box in the middle of the video, ideal for chapter titles.">
+                        <TextBlock Text="Title" FontSize="11"/>
+                    </Button>
+                    <Button Tag="top" Click="TextPreset_Click" Margin="0,0,4,0" Padding="4,6"
+                            c:Super.Caption="Top Banner" c:Super.Description="Full-width banner at the top edge of the video.">
+                        <TextBlock Text="Top" FontSize="11"/>
+                    </Button>
+                    <Button Tag="full" Click="TextPreset_Click" Padding="4,6"
+                            c:Super.Caption="Full Frame" c:Super.Description="Covers the whole video – useful for an intro or outro card."
+                            c:Super.Tip="Use an opaque background color for a classic title card.">
+                        <TextBlock Text="Full" FontSize="11"/>
+                    </Button>
+                </UniformGrid>
+
+                <TextBlock Text="BOX STYLE" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Padding" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding Padding}" Minimum="0" Maximum="400" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Inner Padding" c:Super.Description="Empty space between the edge of the box and the text."/>
+                    <TextBlock Grid.Row="2" Text="Corners" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding CornerRadius}" Minimum="0" Maximum="400" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Corner Radius" c:Super.Description="Rounds the corners of the box. 0 gives sharp corners."/>
+                </Grid>
+
+                <TextBlock Text="TIMING" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Start" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding Start}" Minimum="0" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Start Time" c:Super.Description="When the box appears, measured from the start of the movie."
+                                  c:Super.Tip="Drag the box on the text track to move it in time."/>
+                    <TextBlock Grid.Row="2" Text="Duration" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Duration}" Minimum="0.1" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Display Duration" c:Super.Description="How long the box stays visible."
+                                  c:Super.Tip="Drag the right edge of the box on the text track to change the duration."/>
+                    <TextBlock Grid.Row="4" Text="Fade in" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="4" Grid.Column="1" Value="{Binding FadeIn}" Minimum="0" Maximum="5" Increment="0.05" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Fade In" c:Super.Description="The box gently fades in over this time. 0 = appears instantly."/>
+                    <TextBlock Grid.Row="6" Text="Fade out" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="6" Grid.Column="1" Value="{Binding FadeOut}" Minimum="0" Maximum="5" Increment="0.05" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Fade Out" c:Super.Description="The box gently fades out over this time. 0 = disappears instantly."/>
+                </Grid>
+
+                <TextBlock Text="ACTIONS" Style="{StaticResource SectionHeader}"/>
+                <WrapPanel>
+                    <Button Click="Duplicate_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Duplicate" c:Super.Description="Creates a copy of this text box right after it on the text track."
+                            c:Super.Tip="Great for a series of captions that share the same look." c:Super.Shortcut="Ctrl+D">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Duplicate"/></StackPanel>
+                    </Button>
+                    <Button Click="Delete_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Delete Text Box" c:Super.Description="Removes this text box from the text track." c:Super.Shortcut="Del">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Delete"/></StackPanel>
+                    </Button>
+                </WrapPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ================= Properties: shape ================= -->
+        <DataTemplate DataType="{x:Type m:ShapeClip}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="#339B6BFF" Margin="0,0,10,0">
+                        <Path Data="{Binding Kind, Converter={StaticResource ShapeIcon}}" Width="15" Height="15" Stretch="Uniform"
+                              Stroke="{StaticResource ShapeTrackBrush}" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                    </Border>
+                    <TextBlock Text="{Binding KindName}" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Text="SHAPE" Style="{StaticResource SectionHeader}"/>
+                <ComboBox ItemsSource="{x:Static m:ShapeCatalog.All}" DisplayMemberPath="Name" SelectedValuePath="Kind"
+                          SelectedValue="{Binding Kind}"
+                          c:Super.Caption="Shape Type"
+                          c:Super.Description="Changes the kind of figure. Position, size, colours and timing are kept."
+                          c:Super.Tip="Turn a rectangle into a spotlight to darken everything around it instead of framing it."/>
+
+                <!-- censor (blur / pixelate) -->
+                <StackPanel Visibility="{Binding IsCensor, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="CENSOR" Style="{StaticResource SectionHeader}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Strength" Style="{StaticResource FieldLabel}"/>
+                        <c:NumericBox Grid.Column="1" Value="{Binding CensorStrength}" Minimum="1" Maximum="10" Increment="1"
+                                      c:Super.Caption="Censor Strength"
+                                      c:Super.Description="How strongly the area is blurred or how large the pixel blocks are (1 = light, 10 = completely unreadable)."
+                                      c:Super.Tip="Use at least 6 for passwords, e-mail addresses and API keys – text must not be guessable."/>
+                    </Grid>
+                    <TextBlock Text="The area is hidden in the preview and in the exported video. Animate it by splitting the shape and moving the parts."
+                               TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" FontSize="12" Margin="0,8,0,0"/>
+                </StackPanel>
+
+                <!-- image / logo -->
+                <StackPanel Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="IMAGE" Style="{StaticResource SectionHeader}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition Height="8"/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="File" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Column="1" Text="{Binding ImagePath, UpdateSourceTrigger=LostFocus}"
+                                 c:Super.Caption="Image File"
+                                 c:Super.Description="PNG, JPG, BMP or GIF shown inside the rectangle. Transparent PNGs keep their transparency."
+                                 c:Super.Tip="The image keeps its aspect ratio inside the frame."/>
+                        <Button Grid.Column="2" Content="…" Width="30" Margin="6,0,0,0" Click="BrowseShapeImage_Click"
+                                c:Super.Caption="Choose Image"
+                                c:Super.Description="Opens a file dialog to choose the picture or logo for this shape."/>
+                        <TextBlock Grid.Row="2" Text="Opacity" Style="{StaticResource FieldLabel}"/>
+                        <c:NumericBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Value="{Binding OpacityPercent}" Minimum="5" Maximum="100" Increment="5" Suffix=" %"
+                                      c:Super.Caption="Image Opacity"
+                                      c:Super.Description="Transparency of the picture. 100 % = fully opaque."
+                                      c:Super.Tip="About 60–70 % works well for a logo watermark."/>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsDrawn, Converter={StaticResource BoolToVis}}">
+                <!-- outline / line -->
+                    <TextBlock Style="{StaticResource SectionHeader}" Text="{Binding IsLine, Converter={StaticResource LineHeader}}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition Height="8"/>
+                            <RowDefinition/>
+                            <RowDefinition Height="8"/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
+                        <c:ColorPicker Grid.Column="1" ColorHex="{Binding StrokeColor}"
+                                       c:Super.Caption="Line Color"
+                                       c:Super.Description="Colour of the outline, the line or the arrow."
+                                       c:Super.Tip="Use the eyedropper to match a colour of the recorded application."/>
+                        <TextBlock Grid.Row="2" Text="Thickness" Style="{StaticResource FieldLabel}"/>
+                        <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding StrokeThickness}" Minimum="0" Maximum="80" Increment="1" Suffix=" px"
+                                      c:Super.Caption="Line Thickness"
+                                      c:Super.Description="Width of the outline or line in video pixels. 0 = no outline (useful for filled shapes)."
+                                      c:Super.Tip="Arrow heads grow with the thickness automatically."/>
+                        <TextBlock Grid.Row="4" Text="Style" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{x:Static m:ShapeCatalog.LineStyles}" SelectedItem="{Binding LineStyle}"
+                                  c:Super.Caption="Line Style"
+                                  c:Super.Description="Solid, dashed or dotted outline / line."
+                                  c:Super.Tip="A dashed frame looks like a selection – good for 'this area' hints."/>
+                    </Grid>
+    
+                </StackPanel>
+
+                <!-- fill (rectangle / ellipse) -->
+                <StackPanel Visibility="{Binding SupportsFill, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="FILL" Style="{StaticResource SectionHeader}"/>
+                    <CheckBox Content="Filled" IsChecked="{Binding IsFilled}"
+                              c:Super.Caption="Filled Shape"
+                              c:Super.Description="Fills the inside of the figure with the fill colour. Unfilled figures only show their outline."
+                              c:Super.Tip="A filled rectangle with about 25 % opacity and no outline works like a highlighter pen."/>
+                    <Grid Margin="0,8,0,0" IsEnabled="{Binding IsFilled}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Fill color" Style="{StaticResource FieldLabel}"/>
+                        <c:ColorPicker Grid.Column="1" ColorHex="{Binding FillColor}"
+                                       c:Super.Caption="Fill Color"
+                                       c:Super.Description="Colour of the inside. Lower the opacity so the screen content stays visible."
+                                       c:Super.Tip="The opacity slider is in the colour picker drop-down."/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- spotlight -->
+                <StackPanel Visibility="{Binding IsSpotlight, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="DIMMING" Style="{StaticResource SectionHeader}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Dim color" Style="{StaticResource FieldLabel}"/>
+                        <c:ColorPicker Grid.Column="1" ColorHex="{Binding FillColor}"
+                                       c:Super.Caption="Dim Color"
+                                       c:Super.Description="Colour and strength of the darkening around the spotlight. More opacity = darker surroundings."
+                                       c:Super.Tip="About 60–70 % black focuses attention without hiding the context."/>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsDrawn, Converter={StaticResource BoolToVis}}">
+                <!-- extras -->
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Corners" Style="{StaticResource FieldLabel}"
+                               Visibility="{Binding SupportsCorners, Converter={StaticResource BoolToVis}}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding CornerRadius}" Minimum="0" Maximum="2000" Increment="1" Suffix=" px"
+                                  Visibility="{Binding SupportsCorners, Converter={StaticResource BoolToVis}}"
+                                  c:Super.Caption="Corner Radius"
+                                  c:Super.Description="Rounds the corners of the rectangle or the spotlight area. 0 = sharp corners."/>
+                    <CheckBox Grid.Row="2" Grid.ColumnSpan="2" Content="Drop shadow" IsChecked="{Binding Shadow}"
+                              Visibility="{Binding IsSpotlight, Converter={StaticResource NotToVis}}"
+                              c:Super.Caption="Drop Shadow"
+                              c:Super.Description="Adds a soft shadow so the figure stays visible on light and busy screen content."
+                              c:Super.Tip="Recommended for thin lines on white backgrounds."/>
+                </Grid>
+                </StackPanel>
+
+                <!-- geometry -->
+                <TextBlock Text="POSITION &amp; SIZE (VIDEO PIXELS)" Style="{StaticResource SectionHeader}"/>
+                <Grid Visibility="{Binding IsBox, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="22"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="22"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="X" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding X}" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Left Position" c:Super.Description="Distance of the figure from the left edge of the video."
+                                  c:Super.Tip="Drag the figure in the preview – it snaps to the edges and the centre."/>
+                    <TextBlock Grid.Column="3" Text="Y" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="4" Value="{Binding Y}" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Top Position" c:Super.Description="Distance of the figure from the top edge of the video."
+                                  c:Super.Tip="Select the figure in the preview and use the arrow keys to nudge it (Shift = 10 px)."/>
+                    <TextBlock Grid.Row="2" Text="W" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Width}" Minimum="1" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Width" c:Super.Description="Width of the figure."
+                                  c:Super.Tip="Drag the handles in the preview; hold Shift to keep the proportions."/>
+                    <TextBlock Grid.Row="2" Grid.Column="3" Text="H" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="4" Value="{Binding Height}" Minimum="1" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Height" c:Super.Description="Height of the figure."
+                                  c:Super.Tip="Same width and height turns an ellipse into a circle."/>
+                </Grid>
+                <Grid Visibility="{Binding IsLine, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Start" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding X1}" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Start Point X" c:Super.Description="Horizontal position where the line / arrow begins."
+                                  c:Super.Tip="Drag the round handles at the ends in the preview; hold Shift for 45° steps."/>
+                    <c:NumericBox Grid.Column="3" Value="{Binding Y1}" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Start Point Y" c:Super.Description="Vertical position where the line / arrow begins."/>
+                    <TextBlock Grid.Row="2" Text="End" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding X2}" Increment="1" Suffix=" px"
+                                  c:Super.Caption="End Point X" c:Super.Description="Horizontal position of the end – for arrows this is the tip."/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="3" Value="{Binding Y2}" Increment="1" Suffix=" px"
+                                  c:Super.Caption="End Point Y" c:Super.Description="Vertical position of the end – for arrows this is the tip."/>
+                    <TextBlock Grid.Row="4" Text="Length" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" VerticalAlignment="Center"
+                               Text="{Binding Length, StringFormat={}{0:0} px}"/>
+                </Grid>
+
+                <!-- timing -->
+                <TextBlock Text="TIMING" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Start" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding Start}" Minimum="0" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Start Time" c:Super.Description="When the figure appears, measured from the start of the movie."
+                                  c:Super.Tip="Drag the clip on the shape track to move it in time."/>
+                    <TextBlock Grid.Row="2" Text="Duration" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Duration}" Minimum="0.1" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Display Duration" c:Super.Description="How long the figure stays visible."
+                                  c:Super.Tip="Drag the right edge of the clip on the shape track to change the duration."/>
+                    <TextBlock Grid.Row="4" Text="Fade in" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="4" Grid.Column="1" Value="{Binding FadeIn}" Minimum="0" Maximum="5" Increment="0.05" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Fade In" c:Super.Description="The figure fades in over this time. 0 = appears instantly."/>
+                    <TextBlock Grid.Row="6" Text="Fade out" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="6" Grid.Column="1" Value="{Binding FadeOut}" Minimum="0" Maximum="5" Increment="0.05" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Fade Out" c:Super.Description="The figure fades out over this time. 0 = disappears instantly."/>
+                </Grid>
+
+                <TextBlock Text="ACTIONS" Style="{StaticResource SectionHeader}"/>
+                <WrapPanel>
+                    <Button Click="Duplicate_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Duplicate" c:Super.Description="Creates a copy of this figure at the same time, slightly offset."
+                            c:Super.Tip="Quick way to mark several similar places with the same look." c:Super.Shortcut="Ctrl+D">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Duplicate"/></StackPanel>
+                    </Button>
+                    <Button Click="Split_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Split at Playhead" c:Super.Description="Cuts this figure into two parts at the playhead."
+                            c:Super.Tip="Move the second part to let the figure jump to the next place." c:Super.Shortcut="S">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C6;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Split"/></StackPanel>
+                    </Button>
+                    <Button Click="Delete_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Delete Shape" c:Super.Description="Removes this figure from the shape track." c:Super.Shortcut="Del">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Delete"/></StackPanel>
+                    </Button>
+                </WrapPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ================= Properties: voice ================= -->
+        <!-- ================= Properties: camera part (picture-in-picture) ================= -->
+        <DataTemplate DataType="{x:Type m:CameraClip}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="#332EC4B6" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE8B8;" Style="{StaticResource Icon}" Foreground="{StaticResource CameraTrackBrush}"/>
+                    </Border>
+                    <TextBlock Text="Camera" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="{Binding SourceName}" Foreground="{StaticResource TextDimBrush}" Margin="38,2,0,0" TextTrimming="CharacterEllipsis"/>
+
+                <Border Background="{StaticResource Bg2Brush}" CornerRadius="8" Padding="12" Margin="0,14,0,0">
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" LineHeight="19" FontSize="12.5"
+                               Text="Your camera as a picture-in-picture overlay, in sync with its video clip. Drag the overlay in the preview to move it, drag its handles to resize it. Split the camera part (S) to change the overlay at a certain moment, or hide a part (H)."/>
+                </Border>
+
+                <TextBlock Text="VISIBILITY" Style="{StaticResource SectionHeader}"/>
+                <CheckBox Content="Hide the camera in this part" IsChecked="{Binding Hidden}"
+                          c:Super.Caption="Hide Camera" c:Super.Shortcut="H"
+                          c:Super.Description="The overlay is not shown during this camera part. The part stays on the camera track, so you can show it again at any time."
+                          c:Super.Tip="To hide only a few seconds: put the playhead at the start, press S, at the end press S again, then hide the middle part."/>
+                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,6,0,0"
+                           Text="The mute button in the header of the camera track switches the overlay off for the whole video."/>
+
+                <TextBlock Text="POSITION AND SIZE" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Left" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding X}" Minimum="-4000" Maximum="8000" Increment="10" Suffix=" px"
+                                  c:Super.Caption="Horizontal Position"
+                                  c:Super.Description="Distance of the overlay's left edge from the left edge of the video, in video pixels."
+                                  c:Super.Tip="Or drag the overlay in the preview – it snaps to the edges and the centre of the video (Alt = no snapping)."/>
+                    <TextBlock Grid.Row="2" Text="Top" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Y}" Minimum="-4000" Maximum="8000" Increment="10" Suffix=" px"
+                                  c:Super.Caption="Vertical Position"
+                                  c:Super.Description="Distance of the overlay's top edge from the top edge of the video, in video pixels."
+                                  c:Super.Tip="Arrow keys move the selected overlay by 1 px (Shift = 10 px) when the preview has the focus."/>
+                    <TextBlock Grid.Row="4" Text="Width" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="4" Grid.Column="1" Value="{Binding Width}" Minimum="32" Maximum="8000" Increment="10" Suffix=" px"
+                                  c:Super.Caption="Overlay Width"
+                                  c:Super.Description="Width of the overlay in video pixels. The height follows automatically from the camera's aspect ratio (square for the circle)."
+                                  c:Super.Tip="About a quarter of the video width keeps the screen readable and the person recognisable."/>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Margin="80,8,0,0">
+                    <TextBlock Text="Corner:" VerticalAlignment="Center" Foreground="{StaticResource TextDimBrush}" Margin="0,0,6,0"/>
+                    <Button Tag="TL" Click="CameraCorner_Click" Padding="7,3" Margin="0,0,4,0" Content="↖"
+                            c:Super.Caption="Top Left" c:Super.Description="Moves the overlay into the top left corner (with a small margin)." c:Super.Tip="The size is kept."/>
+                    <Button Tag="TR" Click="CameraCorner_Click" Padding="7,3" Margin="0,0,4,0" Content="↗"
+                            c:Super.Caption="Top Right" c:Super.Description="Moves the overlay into the top right corner (with a small margin)." c:Super.Tip="The size is kept."/>
+                    <Button Tag="BL" Click="CameraCorner_Click" Padding="7,3" Margin="0,0,4,0" Content="↙"
+                            c:Super.Caption="Bottom Left" c:Super.Description="Moves the overlay into the bottom left corner (with a small margin)." c:Super.Tip="The size is kept."/>
+                    <Button Tag="BR" Click="CameraCorner_Click" Padding="7,3" Content="↘"
+                            c:Super.Caption="Bottom Right" c:Super.Description="Moves the overlay into the bottom right corner (with a small margin) – the usual place for a presenter." c:Super.Tip="The size is kept."/>
+                </StackPanel>
+
+                <TextBlock Text="LOOK" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Shape" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{x:Static m:CameraMath.Shapes}" SelectedItem="{Binding Shape}"
+                              c:Super.Caption="Overlay Shape"
+                              c:Super.Description="Rectangle, rectangle with rounded corners, or circle. The circle shows a square centre part of the camera picture."
+                              c:Super.Tip="A circle with a white border is the classic presenter bubble."/>
+                    <TextBlock Grid.Row="2" Text="Zoom" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Zoom}" Minimum="1" Maximum="3" Increment="0.1" Decimals="2" Suffix=" ×"
+                                  c:Super.Caption="Camera Zoom"
+                                  c:Super.Description="Enlarges the centre of the camera picture and cuts away the room around you."
+                                  c:Super.Tip="1.3 – 1.6 × usually frames head and shoulders nicely with a laptop webcam."/>
+                    <TextBlock Grid.Row="4" Text="Border" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="4" Grid.Column="1" Value="{Binding BorderWidth}" Minimum="0" Maximum="40" Increment="1" Suffix=" px"
+                                  c:Super.Caption="Border Width"
+                                  c:Super.Description="Frame around the overlay in video pixels (0 = no frame). It lies inside the overlay, so the size does not change."
+                                  c:Super.Tip="A thin frame separates the camera clearly from the screen content behind it."/>
+                    <TextBlock Grid.Row="6" Text="Color" Style="{StaticResource FieldLabel}"/>
+                    <c:ColorPicker Grid.Row="6" Grid.Column="1" ColorHex="{Binding BorderColor}"
+                                   c:Super.Caption="Border Color"
+                                   c:Super.Description="Colour of the frame around the overlay."
+                                   c:Super.Tip="Use the eyedropper to take a colour from your company design."/>
+                </Grid>
+                <CheckBox Content="Mirror the picture" IsChecked="{Binding Mirror}" Margin="80,10,0,0"
+                          c:Super.Caption="Mirror"
+                          c:Super.Description="Flips the camera picture horizontally – the way you see yourself in a mirror or in a video call preview."
+                          c:Super.Tip="Leave it off if you point at things on the screen: then left stays left for the viewer."/>
+
+                <TextBlock Text="BACKGROUND (AI)" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Background" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{x:Static m:CameraMath.Backgrounds}" SelectedItem="{Binding Background}"
+                              c:Super.Caption="Camera Background"
+                              c:Super.Description="Original = unchanged. Blur = soft background like in a video call. Color = a plain colour behind you. Remove = only the person is shown, directly over the screen video."
+                              c:Super.Tip="Needs the AI analysis of the recording once (button below). Remove works best with a circle-free shape such as a rectangle without border."/>
+                    <TextBlock Grid.Row="2" Text="Color" Style="{StaticResource FieldLabel}"/>
+                    <c:ColorPicker Grid.Row="2" Grid.Column="1" ColorHex="{Binding BackgroundColor}"
+                                   c:Super.Caption="Background Color"
+                                   c:Super.Description="Colour behind the person when the background is set to Color."
+                                   c:Super.Tip="Use your brand colour for a consistent look."/>
+                    <TextBlock Grid.Row="4" Text="Blur" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="4" Grid.Column="1" Value="{Binding BackgroundBlur}" Minimum="1" Maximum="10" Increment="1" Decimals="1"
+                                  c:Super.Caption="Background Blur"
+                                  c:Super.Description="How strongly the background is blurred when the background is set to Blur."
+                                  c:Super.Tip="4–6 looks natural; 10 hides everything behind you."/>
+                </Grid>
+                <TextBlock Text="AI mask ready – the background setting is used in the preview and in the export." TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0"
+                           Foreground="{StaticResource TextDimBrush}" Visibility="{Binding Source.HasCameraMask, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock Text="The recording has not been analysed yet. The analysis runs once on this computer (no upload) and takes about as long as the recording." TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0"
+                           Foreground="{StaticResource TextDimBrush}" Visibility="{Binding Source.HasCameraMask, Converter={StaticResource NotToVis}}"/>
+                <Button Content="Analyse background (AI)" Margin="0,8,0,0" Click="AnalyseCameraBackground_Click"
+                        c:Super.Caption="Analyse Background"
+                        c:Super.Description="Separates you from your background in the whole camera recording with a neural network (Robust Video Matting). The result is saved next to the recording and reused for all camera parts."
+                        c:Super.Tip="The model (about 15 MB) is downloaded once on first use. Run it again after changing the recording."/>
+
+                <TextBlock Text="FADES" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Fade in" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding FadeIn}" Minimum="0" Maximum="5" Increment="0.1" Decimals="1" Suffix=" s"
+                                  c:Super.Caption="Fade In"
+                                  c:Super.Description="The overlay appears softly where it starts to be shown (not at a cut where the camera simply continues)."
+                                  c:Super.Tip="0 = appears immediately."/>
+                    <TextBlock Grid.Row="2" Text="Fade out" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding FadeOut}" Minimum="0" Maximum="5" Increment="0.1" Decimals="1" Suffix=" s"
+                                  c:Super.Caption="Fade Out"
+                                  c:Super.Description="The overlay disappears softly where it stops being shown."
+                                  c:Super.Tip="0 = disappears immediately."/>
+                </Grid>
+
+                <TextBlock Text="LIP SYNC (WHOLE RECORDING)" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Delay" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding Source.CameraSync}" Minimum="-2" Maximum="2" Increment="0.02" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Camera Delay"
+                                  c:Super.Description="Fine-tunes the timing of the camera against screen and sound for this whole recording. The start of the camera is measured automatically; most cameras need no correction."
+                                  c:Super.Tip="Lips move before you hear the words → increase the value. Lips move after the words → decrease it. 0.04 s ≈ one frame."/>
+                    <Button Grid.Column="2" Style="{StaticResource ToolButton}" Click="CameraSyncReset_Click" Margin="4,0,0,0"
+                            c:Super.Caption="Reset Delay" c:Super.Description="Back to the automatically measured timing (0 s correction)." c:Super.Tip="Affects all camera parts of this recording.">
+                        <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="13"/>
+                    </Button>
+                </Grid>
+
+                <Button Click="CameraApplyAll_Click" HorizontalAlignment="Left" Margin="0,18,0,0"
+                        c:Super.Caption="Apply to All Camera Parts"
+                        c:Super.Description="Gives every camera part of the project the position, size, shape, zoom, border and fades of this one."
+                        c:Super.Tip="Hidden parts stay hidden. New recordings automatically start with the look you edited last.">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B3;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Apply to all camera parts"/></StackPanel>
+                </Button>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type m:VoiceClip}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="#33FF6B9B" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE720;" Style="{StaticResource Icon}" Foreground="{StaticResource VoiceTrackBrush}"/>
+                    </Border>
+                    <TextBlock Text="Voice" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="{Binding SourceName}" Foreground="{StaticResource TextDimBrush}" Margin="38,2,0,0" TextTrimming="CharacterEllipsis"/>
+
+                <Border Background="{StaticResource Bg2Brush}" CornerRadius="8" Padding="12" Margin="0,14,0,0">
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" LineHeight="19" FontSize="12.5"
+                               Text="Your microphone recording, linked to its video clip. Cutting, splitting, moving or deleting the video always does the same to the voice. Here you can additionally trim the voice, split it and delete parts – the video stays unchanged. Drag it sideways to place it somewhere else, e.g. on a black clip."/>
+                </Border>
+                <Border Background="#22FF6B9B" CornerRadius="8" Padding="12,10" Margin="0,8,0,0"
+                        Visibility="{Binding IsSynced, Converter={StaticResource NotToVis}}">
+                    <StackPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" FontSize="12.5"
+                                   Text="Moved: this voice no longer plays in sync with its own recording. It moves together with the clip it was dropped on and is cut at its end."/>
+                        <Button Click="ResyncVoice_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                c:Super.Caption="Back in Sync"
+                                c:Super.Description="Puts this voice back under its own recording, exactly in sync with the picture."
+                                c:Super.Tip="Dragging the voice near its original position also snaps it back into sync.">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE895;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Back in sync"/></StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="VOLUME" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="56"/>
+                    </Grid.ColumnDefinitions>
+                    <Slider Minimum="0" Maximum="200" SmallChange="1" LargeChange="10"
+                            Value="{Binding Volume, Converter={StaticResource Percent}}"
+                            c:Super.Caption="Voice Volume"
+                            c:Super.Description="Loudness of your voice in this part. 100 % is the recorded level, up to 200 % is possible. 0 % silences this part."
+                            c:Super.Tip="Raise quiet passages separately: split the voice first, then change the volume of one part."/>
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="{Binding Volume, Converter={StaticResource Percent}, StringFormat={}{0:0} %}"/>
+                </Grid>
+
+                <TextBlock Text="FADES" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Fade in" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding FadeIn}" Minimum="0" Maximum="10" Increment="0.05" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Fade In" c:Super.Description="The voice becomes louder gradually at the beginning of this part."
+                                  c:Super.Tip="A few hundredths of a second avoid clicks at hard cuts."/>
+                    <TextBlock Grid.Row="2" Text="Fade out" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding FadeOut}" Minimum="0" Maximum="10" Increment="0.05" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Fade Out" c:Super.Description="The voice becomes quieter gradually at the end of this part."
+                                  c:Super.Tip="At video transitions the voice is cross-faded automatically."/>
+                </Grid>
+
+                <TextBlock Text="SOUND ENHANCEMENT" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Preset" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold"
+                               Text="{Binding Enhance.Preset, TargetNullValue='Off (as recorded)', FallbackValue='Off (as recorded)'}"/>
+                </Grid>
+                <Button Click="VoiceEnhance_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                        c:Super.Caption="Voice Enhancement"
+                        c:Super.Description="Opens the studio processing of this voice part: noise reduction, de-esser, EQ, compressor, loudness and more – adjustable live while the video plays."
+                        c:Super.Tip="Also available with the fader button in the header of the voice track.">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE720;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Voice enhancement…"/></StackPanel>
+                </Button>
+
+                <TextBlock Text="ACTIONS" Style="{StaticResource SectionHeader}"/>
+                <WrapPanel>
+                    <Button Click="Split_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Split Voice at Playhead"
+                            c:Super.Description="Cuts only the voice into two parts at the playhead – the video is not split."
+                            c:Super.Tip="Split before and after a cough, then delete the middle part." c:Super.Shortcut="S">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C6;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Split"/></StackPanel>
+                    </Button>
+                    <Button Click="Delete_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Delete Voice Part"
+                            c:Super.Description="Silences this part of the voice. The video and its own sound are not affected."
+                            c:Super.Tip="Undo with Ctrl+Z if you removed too much." c:Super.Shortcut="Del">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Delete"/></StackPanel>
+                    </Button>
+                </WrapPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" Margin="0,6,0,0" FontSize="12"
+                           Text="Drag the edges of a voice part on the timeline to trim it."/>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ================= Properties: music ================= -->
+        <DataTemplate DataType="{x:Type m:AudioClip}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="#332FBF9F" Margin="0,0,10,0">
+                        <TextBlock Text="&#xEC4F;" Style="{StaticResource Icon}" Foreground="{StaticResource AudioTrackBrush}"/>
+                    </Border>
+                    <TextBlock Text="Background Music" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="{Binding SourceName}" Foreground="{StaticResource TextDimBrush}" Margin="38,2,0,0" TextTrimming="CharacterEllipsis"/>
+
+                <TextBlock Text="VOLUME" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="56"/>
+                    </Grid.ColumnDefinitions>
+                    <Slider Minimum="0" Maximum="200" SmallChange="1" LargeChange="10"
+                            Value="{Binding Volume, Converter={StaticResource Percent}}"
+                            c:Super.Caption="Volume" c:Super.Description="Loudness of the music. 100 % is the original volume, up to 200 % is possible."
+                            c:Super.Tip="Background music under a voice-over usually works best between 15 and 30 %."/>
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="{Binding Volume, Converter={StaticResource Percent}, StringFormat={}{0:0} %}"/>
+                </Grid>
+
+                <TextBlock Text="TIMING" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Start" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding Start}" Minimum="0" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Start Time" c:Super.Description="When the music starts, measured from the start of the movie."
+                                  c:Super.Tip="Drag the clip on the music track to move it."/>
+                    <TextBlock Grid.Row="2" Text="Offset" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding In}" Minimum="0" Maximum="{Binding SourceDuration}" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Offset in File" c:Super.Description="Skips the beginning of the MP3 file – the music starts playing from this position."
+                                  c:Super.Tip="Handy to skip a long intro of a song."/>
+                    <TextBlock Grid.Row="4" Text="Duration" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="4" Grid.Column="1" Value="{Binding Duration}" Minimum="0.1" Maximum="{Binding SourceDuration}" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Duration" c:Super.Description="How long this music clip plays."
+                                  c:Super.Tip="Music beyond the end of the video is cut off automatically."/>
+                    <TextBlock Grid.Row="6" Text="Fade in" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="6" Grid.Column="1" Value="{Binding FadeIn}" Minimum="0" Maximum="30" Increment="0.1" Decimals="1" Suffix=" s"
+                                  c:Super.Caption="Fade In" c:Super.Description="The music becomes louder gradually over this time."/>
+                    <TextBlock Grid.Row="8" Text="Fade out" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="8" Grid.Column="1" Value="{Binding FadeOut}" Minimum="0" Maximum="30" Increment="0.1" Decimals="1" Suffix=" s"
+                                  c:Super.Caption="Fade Out" c:Super.Description="The music becomes quieter gradually at the end of the clip."
+                                  c:Super.Tip="A 2–3 second fade-out makes the end of the video feel finished."/>
+                </Grid>
+
+                <TextBlock Text="ACTIONS" Style="{StaticResource SectionHeader}"/>
+                <WrapPanel>
+                    <Button Click="FitMusic_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Fit to Video" c:Super.Description="Moves the music to the start and makes it exactly as long as the video (if the file is long enough)."
+                            c:Super.Tip="Combine with a fade-out for a clean ending.">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9A6;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Fit to video"/></StackPanel>
+                    </Button>
+                    <Button Click="Delete_Click" Margin="0,0,6,6"
+                            c:Super.Caption="Delete Music Clip" c:Super.Description="Removes this music clip from the music track." c:Super.Shortcut="Del">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Delete"/></StackPanel>
+                    </Button>
+                </WrapPanel>
+
+                <TextBlock Text="TRACK VOLUME AUTOMATION" Style="{StaticResource SectionHeader}"/>
+                <Border Background="{StaticResource Bg2Brush}" CornerRadius="8" Padding="12">
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" LineHeight="19" FontSize="12.5">
+                        <Run Text="The yellow line on the music track controls the volume of all music over time – e.g. quieter while you speak."/><LineBreak/>
+                        <Run Text="• Ctrl+Click on the track adds a point" FontWeight="SemiBold"/><LineBreak/>
+                        <Run Text="• Drag a point (Shift = only volume)"/><LineBreak/>
+                        <Run Text="• Double-click a point to delete it"/><LineBreak/>
+                        <Run Text="• Middle of the track = 100 %, top = 200 %"/>
+                    </TextBlock>
+                </Border>
+                <Button Click="AutoLevelMusic_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                        c:Super.Caption="Level Music to Voice"
+                        c:Super.Description="Creates the volume automation from the voice track: where your voice gets clearly louder or quieter for more than 3 seconds, the music follows with a soft fade, so both end up at nearly the same loudness."
+                        c:Super.Tip="Needs a voice track. Replaces the current volume line – you can still move every point afterwards.">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9E9;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Level to voice"/></StackPanel>
+                </Button>
+                <Button Click="ClearMusicAutomation_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                        c:Super.Caption="Clear Volume Automation"
+                        c:Super.Description="Removes all points of the music volume curve – the music plays at its clip volume again."
+                        c:Super.Tip="Undo with Ctrl+Z if you cleared it by mistake.">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE894;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Clear automation"/></StackPanel>
+                </Button>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ================= Properties: nothing selected ================= -->
+        <!-- ===== zoom ===== -->
+        <DataTemplate DataType="{x:Type m:ZoomClip}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="#3326C6DA" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE71E;" Style="{StaticResource Icon}" Foreground="#FF26C6DA"/>
+                    </Border>
+                    <TextBlock Text="Zoom" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" FontSize="12" Margin="0,10,0,0"
+                           Text="Drag the frame in the preview to choose the zoomed area; drag its corners to change the zoom factor. The camera glides in and out smoothly."/>
+                <TextBlock Text="Created automatically from a click – editing it keeps it when auto zoom runs again." TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"
+                           Foreground="#FF26C6DA" Visibility="{Binding IsAuto, Converter={StaticResource BoolToVis}}"/>
+
+                <TextBlock Text="ZOOM" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/><RowDefinition Height="8"/><RowDefinition/><RowDefinition Height="8"/><RowDefinition/><RowDefinition Height="8"/><RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Factor" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding Scale}" Minimum="1.1" Maximum="4" Increment="0.1" Decimals="2" Suffix=" ×"
+                                  c:Super.Caption="Zoom Factor"
+                                  c:Super.Description="How far the camera zooms in. 2 × shows a quarter of the screen."
+                                  c:Super.Tip="1.5–2 × is enough for most tutorials; more makes text blurry with low recording resolutions."/>
+                    <TextBlock Grid.Row="2" Text="Center X" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding CenterX}" Minimum="0" Maximum="20000" Increment="10" Suffix=" px"
+                                  c:Super.Caption="Zoom Center X" c:Super.Description="Horizontal centre of the zoomed area in video pixels."/>
+                    <TextBlock Grid.Row="4" Text="Center Y" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="4" Grid.Column="1" Value="{Binding CenterY}" Minimum="0" Maximum="20000" Increment="10" Suffix=" px"
+                                  c:Super.Caption="Zoom Center Y" c:Super.Description="Vertical centre of the zoomed area in video pixels."/>
+                    <TextBlock Grid.Row="6" Text="Glide" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="6" Grid.Column="1" Value="{Binding Ease}" Minimum="0.1" Maximum="3" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Zoom In / Out Time"
+                                  c:Super.Description="How long the camera needs to zoom in at the start and back out at the end."
+                                  c:Super.Tip="0.5–0.8 s feels natural. Shorter zooms look hectic."/>
+                </Grid>
+
+                <TextBlock Text="TIMING" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="8"/><RowDefinition/></Grid.RowDefinitions>
+                    <TextBlock Text="Start" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding Start}" Minimum="0" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Zoom Start" c:Super.Description="When the zoom begins, measured from the start of the movie."/>
+                    <TextBlock Grid.Row="2" Text="Duration" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Duration}" Minimum="0.5" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Zoom Duration" c:Super.Description="Total length of the zoom including gliding in and out."/>
+                </Grid>
+
+                <TextBlock Text="ACTIONS" Style="{StaticResource SectionHeader}"/>
+                <UniformGrid Columns="2">
+                    <Button Content="Duplicate" Margin="0,0,4,0" Click="Duplicate_Click"
+                            c:Super.Caption="Duplicate Zoom" c:Super.Description="Creates a copy of this zoom right after it." c:Super.Shortcut="Ctrl+D"/>
+                    <Button Content="Delete" Margin="4,0,0,0" Click="Delete_Click"
+                            c:Super.Caption="Delete Zoom" c:Super.Description="Removes this zoom from the zoom track." c:Super.Shortcut="Del"/>
+                </UniformGrid>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ===== chapter marker ===== -->
+        <DataTemplate DataType="{x:Type m:ChapterMarker}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="#33FFB74D" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE7C1;" Style="{StaticResource Icon}" Foreground="#FFFFB74D"/>
+                    </Border>
+                    <TextBlock Text="Chapter" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="CHAPTER" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="8"/><RowDefinition/></Grid.RowDefinitions>
+                    <TextBlock Text="Title" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Column="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
+                             c:Super.Caption="Chapter Title"
+                             c:Super.Description="Name of the chapter. It is written into the MP4 file (players show a chapter list) and into the YouTube chapter list."
+                             c:Super.Tip="Short and clear: “Installation”, “First steps”, “Settings”."/>
+                    <TextBlock Grid.Row="2" Text="Time" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Time}" Minimum="0" Increment="0.1" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Chapter Start" c:Super.Description="Where the chapter begins. You can also drag the marker on the ruler."/>
+                </Grid>
+                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" FontSize="12" Margin="0,10,0,0"
+                           Text="YouTube needs a first chapter at 0:00, at least three chapters and each chapter at least 10 seconds long. The full list is in the project panel (click an empty area of the timeline)."/>
+                <Button Content="Delete" Margin="0,14,0,0" Click="Delete_Click"
+                        c:Super.Caption="Delete Chapter" c:Super.Description="Removes this chapter marker." c:Super.Shortcut="Del"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type local:ProjectSummary}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="{StaticResource Bg3Brush}" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}"/>
+                    </Border>
+                    <TextBlock Text="Project" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Text="OUTPUT" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="26"/>
+                        <RowDefinition Height="26"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Resolution" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Resolution}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Text="Length" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Length}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="3" Text="Frame rate" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding FpsOptions}" SelectedItem="{Binding Fps}"
+                              c:Super.Caption="Frame Rate" c:Super.Description="Frames per second of the exported video."
+                              c:Super.Tip="Use the same value as the recording (default 30) for the smoothest result."/>
+                </Grid>
+
+                <TextBlock Text="MOUSE CLICKS" Style="{StaticResource SectionHeader}"/>
+                <CheckBox Content="Show click effects" IsChecked="{Binding Project.ShowClicks}"
+                          c:Super.Caption="Show Click Effects"
+                          c:Super.Description="Shows an animated ring wherever a mouse button was pressed during the recording – in the preview and in the exported video."
+                          c:Super.Tip="Switch this off for a clean video; the recorded clicks are kept and can be shown again any time."/>
+                <TextBlock Text="{Binding ClickInfo}" TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" Margin="0,8,0,10" FontSize="12"/>
+                <Grid IsEnabled="{Binding Project.ShowClicks}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Left click" Style="{StaticResource FieldLabel}"/>
+                    <c:ColorPicker Grid.Column="1" ColorHex="{Binding Project.LeftClickColor}"
+                                   c:Super.Caption="Left Click Color"
+                                   c:Super.Description="Color of the ring shown for a single left click."
+                                   c:Super.Tip="Blue is the default – it reads as a normal 'select' click."/>
+                    <TextBlock Grid.Row="2" Text="Double click" Style="{StaticResource FieldLabel}"/>
+                    <c:ColorPicker Grid.Row="2" Grid.Column="1" ColorHex="{Binding Project.DoubleClickColor}"
+                                   c:Super.Caption="Double Click Color"
+                                   c:Super.Description="Color of the effect for a double-click. A double-click is shown as two rings in quick succession."
+                                   c:Super.Tip="Double-clicks are detected with your Windows double-click speed."/>
+                    <TextBlock Grid.Row="4" Text="Right click" Style="{StaticResource FieldLabel}"/>
+                    <c:ColorPicker Grid.Row="4" Grid.Column="1" ColorHex="{Binding Project.RightClickColor}"
+                                   c:Super.Caption="Right Click Color"
+                                   c:Super.Description="Color of the effect for a right click. Right clicks additionally use a dashed ring, so they can be told apart even without color."
+                                   c:Super.Tip="A clearly different color helps viewers notice that a context menu is opened."/>
+                    <TextBlock Grid.Row="6" Text="Size" Style="{StaticResource FieldLabel}"/>
+                    <Slider Grid.Row="6" Grid.Column="1" Minimum="0.5" Maximum="2" SmallChange="0.05" LargeChange="0.25"
+                            Value="{Binding Project.ClickEffectSize}"
+                            c:Super.Caption="Effect Size"
+                            c:Super.Description="Size of the click rings relative to the video height."
+                            c:Super.Tip="Use a larger size when the video will be watched on phones."/>
+                </Grid>
+
+                <TextBlock Text="KEYBOARD SHORTCUTS" Style="{StaticResource SectionHeader}"/>
+                <CheckBox Content="Show pressed shortcuts" IsChecked="{Binding Project.ShowKeys}"
+                          c:Super.Caption="Show Keyboard Shortcuts"
+                          c:Super.Description="Shows recorded key combinations such as Ctrl+C or Alt+Tab as key caps in the video, so viewers see what you pressed."
+                          c:Super.Tip="Only combinations with Ctrl, Alt or Win and special keys are recorded – never normal typing (passwords stay private)."/>
+                <TextBlock Text="{Binding KeyInfo}" TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" Margin="0,8,0,10" FontSize="12"/>
+                <Grid IsEnabled="{Binding Project.ShowKeys}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="8"/><RowDefinition/><RowDefinition Height="8"/><RowDefinition/></Grid.RowDefinitions>
+                    <TextBlock Text="Position" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding KeyPositions}" SelectedItem="{Binding Project.KeyPosition}"
+                              c:Super.Caption="Shortcut Position" c:Super.Description="Where the key caps appear in the video."
+                              c:Super.Tip="Bottom centre is the classic place; choose another corner if your camera sits there."/>
+                    <TextBlock Grid.Row="2" Text="Size" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Project.KeySize}" Minimum="0.5" Maximum="2.5" Increment="0.1" Decimals="2" Suffix=" ×"
+                                  c:Super.Caption="Shortcut Size" c:Super.Description="Size of the key caps relative to the video height."/>
+                    <TextBlock Grid.Row="4" Text="Visible for" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="4" Grid.Column="1" Value="{Binding Project.KeyDuration}" Minimum="0.5" Maximum="5" Increment="0.25" Decimals="2" Suffix=" s"
+                                  c:Super.Caption="Display Time" c:Super.Description="How long a shortcut stays visible after it was pressed. Repeated presses are shown as “×3”."/>
+                </Grid>
+
+                <TextBlock Text="CURSOR" Style="{StaticResource SectionHeader}"/>
+                <TextBlock Text="{Binding CursorInfo}" TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,10" FontSize="12"/>
+                <Grid IsEnabled="{Binding HasSeparateCursor}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="8"/><RowDefinition/><RowDefinition Height="8"/><RowDefinition/><RowDefinition Height="8"/><RowDefinition/></Grid.RowDefinitions>
+                    <TextBlock Text="Size" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding Project.CursorScale}" Minimum="0.5" Maximum="4" Increment="0.1" Decimals="2" Suffix=" ×"
+                                  c:Super.Caption="Cursor Size" c:Super.Description="Enlarges the mouse pointer so it is easy to follow, even on phones."
+                                  c:Super.Tip="1.5–2 × is ideal for Full-HD tutorials."/>
+                    <TextBlock Grid.Row="2" Text="Smoothing" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="2" Grid.Column="1" Value="{Binding Project.CursorSmoothingPercent}" Minimum="0" Maximum="100" Increment="10" Suffix=" %"
+                                  c:Super.Caption="Cursor Smoothing" c:Super.Description="Smooths shaky mouse movements into calm, flowing paths. 0 % = exactly as recorded."
+                                  c:Super.Tip="Clicks always stay exactly where they happened."/>
+                    <CheckBox Grid.Row="4" Grid.ColumnSpan="2" Content="Hide the cursor when it does not move" IsChecked="{Binding Project.HideIdleCursor}"
+                              c:Super.Caption="Hide Idle Cursor" c:Super.Description="Fades the pointer out when it rests, so it does not cover what you explain."/>
+                    <TextBlock Grid.Row="6" Text="after" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Row="6" Grid.Column="1" Value="{Binding Project.CursorIdleSeconds}" Minimum="0.5" Maximum="30" Increment="0.5" Decimals="1" Suffix=" s"
+                                  IsEnabled="{Binding Project.HideIdleCursor}"
+                                  c:Super.Caption="Idle Time" c:Super.Description="How long the mouse must rest before the pointer fades out."/>
+                </Grid>
+
+                <TextBlock Text="AUTO ZOOM" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Factor" Style="{StaticResource FieldLabel}"/>
+                    <c:NumericBox Grid.Column="1" Value="{Binding Project.AutoZoomScale}" Minimum="1.1" Maximum="4" Increment="0.1" Decimals="2" Suffix=" ×"
+                                  c:Super.Caption="Auto Zoom Factor"
+                                  c:Super.Description="Zoom factor used by the “Auto” button of the zoom track, which zooms in on every group of mouse clicks."
+                                  c:Super.Tip="Manually created or edited zooms are never replaced by auto zoom."/>
+                </Grid>
+
+                <TextBlock Text="CHAPTERS" Style="{StaticResource SectionHeader}"/>
+                <TextBox Text="{Binding ChapterText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="40" MaxHeight="160"
+                         VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"
+                         c:Super.Caption="YouTube Chapter List"
+                         c:Super.Description="Paste this list into the YouTube description – YouTube then shows the chapters in the progress bar. The MP4 file contains the chapters too."
+                         c:Super.Tip="Add chapters with C (at the playhead), by double-clicking the ruler or with Ctrl+Shift+F8 while recording."/>
+                <TextBlock Text="{Binding ChapterWarning}" TextWrapping="Wrap" Foreground="#FFFFB74D" FontSize="12" Margin="0,6,0,0"
+                           Visibility="{Binding HasChapterWarning, Converter={StaticResource BoolToVis}}"/>
+                <Button Content="Copy chapter list" Margin="0,8,0,0" Click="CopyChapters_Click"
+                        c:Super.Caption="Copy Chapter List"
+                        c:Super.Description="Copies the chapter list with time stamps to the clipboard, ready for the YouTube description."
+                        c:Super.Tip="When exporting, the list is also saved next to the video as “.chapters.txt”."/>
+
+                <TextBlock Text="CONTENT" Style="{StaticResource SectionHeader}"/>
+                <TextBlock Text="{Binding Content}" TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" LineHeight="20"/>
+
+                <TextBlock Text="HOW TO" Style="{StaticResource SectionHeader}"/>
+                <Border Background="{StaticResource Bg2Brush}" CornerRadius="8" Padding="12">
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" LineHeight="20">
+                        <Run Text="• Click a clip to edit its properties here."/><LineBreak/>
+                        <Run Text="• Drag clip edges to cut, drag video clips sideways to reorder."/><LineBreak/>
+                        <Run Text="• Click the round marker between clips to choose a transition."/><LineBreak/>
+                        <Run Text="• Double-click the text track to add a text box."/><LineBreak/>
+                        <Run Text="• Ctrl+Click the music track to add a volume point."/><LineBreak/>
+                        <Run Text="• Space plays the result, S splits at the playhead."/>
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="260"/>
+            <RowDefinition Height="6"/>
+            <RowDefinition Height="430" MinHeight="230"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ======================= Toolbar ======================= -->
+        <Border Background="{StaticResource Bg1Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="4,0,14,0" VerticalAlignment="Center">
+                    <Image Source="Assets/AppLogo.png" Width="30" Height="30" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="AF.SCREENRECORDER" FontSize="14" FontWeight="Bold"/>
+                        <TextBlock Text="AF.DVR - 1" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource RecordBrush}" Margin="0,-1,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Left" Style="{StaticResource RecordButton}" Click="Record_Click" Margin="0,0,8,0"
+                        c:Super.Caption="New Recording"
+                        c:Super.Description="Select an area of the screen and record it. When you stop, the recording is added to the end of the timeline."
+                        c:Super.Tip="Click a window during the selection to record exactly that window."
+                        c:Super.Shortcut="Ctrl+R">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="10" Height="10" Fill="White" Margin="0,0,8,0"/>
+                        <TextBlock Text="Record"/>
+                    </StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="RecordSettings_Click" x:Name="RecordSettingsButton"
+                        c:Super.Caption="Recording Options"
+                        c:Super.Description="Frame rate, mouse cursor and countdown used for new recordings."
+                        c:Super.Tip="30 fps is ideal for tutorials; use 60 fps for fast motion.">
+                    <TextBlock Text="&#xE713;" Style="{StaticResource Icon}"/>
+                </Button>
+                <Border DockPanel.Dock="Left" Style="{StaticResource ToolbarSeparator}"/>
+
+                <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="ImportVideo_Click"
+                        c:Super.Caption="Import Video"
+                        c:Super.Description="Adds an existing video file (MP4, MKV, MOV, AVI, …) to the end of the video track."
+                        c:Super.Tip="You can also drag video files from Explorer onto the timeline.">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE714;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Video"/></StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="AddText_Click"
+                        c:Super.Caption="Add Text Box"
+                        c:Super.Description="Adds a text overlay at the playhead position on the text track. Size, position, colors and alignment are set in the properties panel."
+                        c:Super.Tip="Double-click an empty spot on the text track to add a box exactly there."
+                        c:Super.Shortcut="T">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8D2;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Text"/></StackPanel>
+                </Button>
+                <Button x:Name="ShapeButton" DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="ShapeMenu_Click"
+                        c:Super.Caption="Draw Shape"
+                        c:Super.Description="Draws a rectangle, ellipse, line, arrow or spotlight on top of the video to highlight something. Choose the figure, then drag it in the preview."
+                        c:Super.Tip="Alt+1 … Alt+7 start a figure directly; shapes may overlap, e.g. a circle plus an arrow."
+                        c:Super.Shortcut="G">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M2,10 H9 V15 H2 Z M10.5,1.5 L15,9 H6 Z" Stroke="{StaticResource TextBrush}" StrokeThickness="1.3"
+                              StrokeLineJoin="Round" Width="15" Height="15" Stretch="Uniform" Margin="0,0,6,0"/>
+                        <TextBlock Text="Shape"/>
+                        <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="9" Margin="5,1,0,0" Foreground="{StaticResource TextDimBrush}"/>
+                    </StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="AddMusic_Click"
+                        c:Super.Caption="Add Background Music"
+                        c:Super.Description="Imports an MP3 file onto the music track at the playhead position."
+                        c:Super.Tip="Drop MP3 files from Explorer directly onto the music track."
+                        c:Super.Shortcut="M">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xEC4F;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Music"/></StackPanel>
+                </Button>
+                <Border DockPanel.Dock="Left" Style="{StaticResource ToolbarSeparator}"/>
+
+                <Button DockPanel.Dock="Left" x:Name="UndoButton" Style="{StaticResource ToolButton}" Click="Undo_Click"
+                        c:Super.Caption="Undo" c:Super.Description="Reverts the last change." c:Super.Shortcut="Ctrl+Z"
+                        c:Super.Tip="Every edit can be undone – feel free to experiment.">
+                    <TextBlock Text="&#xE7A7;" Style="{StaticResource Icon}"/>
+                </Button>
+                <Button DockPanel.Dock="Left" x:Name="RedoButton" Style="{StaticResource ToolButton}" Click="Redo_Click"
+                        c:Super.Caption="Redo" c:Super.Description="Restores the change you just undid." c:Super.Shortcut="Ctrl+Y">
+                    <TextBlock Text="&#xE7A6;" Style="{StaticResource Icon}"/>
+                </Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="Split_Click"
+                        c:Super.Caption="Split at Playhead"
+                        c:Super.Description="Cuts the selected clip – or the video clip under the playhead – into two parts at the playhead."
+                        c:Super.Tip="To remove a section: split at its start and end, then delete the middle part."
+                        c:Super.Shortcut="S">
+                    <TextBlock Text="&#xE8C6;" Style="{StaticResource Icon}"/>
+                </Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="Delete_Click"
+                        c:Super.Caption="Delete" c:Super.Description="Removes the selected clip, text box or music clip."
+                        c:Super.Shortcut="Del">
+                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}"/>
+                </Button>
+                <Border DockPanel.Dock="Left" Style="{StaticResource ToolbarSeparator}"/>
+
+                <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="NewProject_Click"
+                        c:Super.Caption="New Project" c:Super.Description="Closes the current project and starts with an empty timeline."
+                        c:Super.Shortcut="Ctrl+N">
+                    <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}"/>
+                </Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="Open_Click"
+                        c:Super.Caption="Open Project" c:Super.Description="Opens a saved AF.DVR project (.afdvr) to continue editing."
+                        c:Super.Shortcut="Ctrl+O">
+                    <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}"/>
+                </Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource ToolButton}" Click="Save_Click"
+                        c:Super.Caption="Save Project"
+                        c:Super.Description="Saves all cuts, transitions, text boxes and music as a project file so you can edit again later."
+                        c:Super.Tip="The project references the recordings – keep them where they are."
+                        c:Super.Shortcut="Ctrl+S">
+                    <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}"/>
+                </Button>
+
+                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Click="Export_Click" Padding="16,7"
+                        c:Super.Caption="Export Video"
+                        c:Super.Description="Renders the finished video with all cuts, transitions, text boxes and music to an MP4 file (H.264 / AAC)."
+                        c:Super.Tip="MP4 plays everywhere – on Windows, Mac, phones and all video platforms."
+                        c:Super.Shortcut="Ctrl+E">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xEDE1;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="Export"/></StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Click="Brand_Click" Margin="0,0,6,0"
+                        c:Super.Caption="Brand Kit"
+                        c:Super.Description="Your colours, font, logo and presenter data – and one click for intro, outro, lower third and logo watermark."
+                        c:Super.Tip="The kit is remembered for all projects and can be shared as .afbrand file.">
+                    <TextBlock Text="&#xE790;" Style="{StaticResource Icon}" FontSize="16"/>
+                </Button>
+                <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Click="About_Click" Margin="0,0,6,0"
+                        c:Super.Caption="About AF.SCREENRECORDER"
+                        c:Super.Description="Shows version information, the highlights of the program and the credits – AF.DVR - 1 is freeware, open source and powered by FFmpeg."
+                        c:Super.Tip="Move the mouse over the scrolling text to pause it."
+                        c:Super.Shortcut="F1">
+                    <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="16"/>
+                </Button>
+            </DockPanel>
+        </Border>
+
+        <!-- recording options popup -->
+        <Popup x:Name="RecordSettingsPopup" PlacementTarget="{Binding ElementName=RecordSettingsButton}" Placement="Bottom"
+               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Background="{StaticResource Bg2Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="10" Padding="16" Margin="0,6,0,0" Width="320">
+                <StackPanel>
+                    <TextBlock Text="Recording Options" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,12"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Frame rate" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="RecordFpsBox" Grid.Column="1" SelectionChanged="RecordOption_Changed"
+                                  c:Super.Caption="Recording Frame Rate"
+                                  c:Super.Description="How many frames per second are captured. Higher values look smoother but create larger files and need more CPU."
+                                  c:Super.Tip="30 fps is perfect for most tutorials and demos."/>
+                    </Grid>
+                    <CheckBox x:Name="ShowCursorBox" Content="Record mouse cursor" Margin="0,12,0,0" Click="RecordOption_Changed"
+                              c:Super.Caption="Mouse Cursor"
+                              c:Super.Description="Includes the mouse pointer in the recording."
+                              c:Super.Tip="Turn it off for clean product shots."/>
+                    <TextBlock Text="SOUND" Style="{StaticResource SectionHeader}" Margin="0,16,0,8"/>
+                    <CheckBox x:Name="SystemAudioBox" Content="Record system audio" Click="RecordOption_Changed"
+                              c:Super.Caption="System Audio"
+                              c:Super.Description="Records everything you hear on this PC – sounds of the app you demonstrate, videos, notifications – on its own audio track."
+                              c:Super.Tip="Mute chat programs before recording so private notifications don't end up in the video."/>
+                    <CheckBox x:Name="MicrophoneBox" Content="Record microphone" Margin="0,10,0,0" Click="RecordOption_Changed"
+                              c:Super.Caption="Microphone"
+                              c:Super.Description="Records your voice on a separate audio track, so its volume can be adjusted independently of the system sound in the editor."
+                              c:Super.Tip="A headset avoids echo: otherwise the microphone also picks up the system sound from the speakers."/>
+                    <ComboBox x:Name="MicrophoneDeviceBox" Margin="26,8,0,0" SelectionChanged="RecordOption_Changed"
+                              c:Super.Caption="Microphone Device"
+                              c:Super.Description="Which microphone is recorded. 'Windows default' follows the default communication device set in Windows."
+                              c:Super.Tip="The level meter in the recording bar shows immediately whether the right microphone is picked up."/>
+
+                    <TextBlock Text="CAMERA" Style="{StaticResource SectionHeader}" Margin="0,16,0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Camera" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="CameraDeviceBox" Grid.Column="1" SelectionChanged="CameraOption_Changed"
+                                  c:Super.Caption="Camera"
+                                  c:Super.Description="The camera (webcam) that is recorded together with the screen when 'Camera' is switched on in the area selection. It ends up on its own camera track and is shown as a picture-in-picture overlay."
+                                  c:Super.Tip="The list is read when this window opens – plug in the camera first."/>
+                        <TextBlock Grid.Row="1" Text="Resolution" Style="{StaticResource FieldLabel}" Margin="0,8,0,0"/>
+                        <ComboBox x:Name="CameraResolutionBox" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" SelectionChanged="CameraOption_Changed"
+                                  c:Super.Caption="Camera Resolution"
+                                  c:Super.Description="Picture size requested from the camera. If the camera does not support it, its own default format is used automatically."
+                                  c:Super.Tip="1280 × 720 is plenty for an overlay that covers a quarter of the video."/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="100,8,0,0">
+                        <Button x:Name="CameraTestButton" Click="CameraTest_Click" Padding="10,5"
+                                c:Super.Caption="Test Camera"
+                                c:Super.Description="Takes one picture with the selected camera, so you can check the picture and the lighting before you record."
+                                c:Super.Tip="The camera must not be in use by another program (video call, camera app).">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE722;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,6,0"/>
+                                <TextBlock Text="Test"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="CameraTestText" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="11.5" Foreground="{StaticResource TextDimBrush}"/>
+                    </StackPanel>
+                    <Border x:Name="CameraTestBorder" Margin="0,8,0,0" CornerRadius="6" Background="Black" Height="162" Visibility="Collapsed" ClipToBounds="True">
+                        <Image x:Name="CameraTestImage" Stretch="Uniform"/>
+                    </Border>
+
+                    <TextBlock Text="WORKING FOLDER" Style="{StaticResource SectionHeader}" Margin="0,16,0,8"/>
+                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="6" Padding="8,6"
+                            c:Super.Caption="Working Folder"
+                            c:Super.Description="New recordings, preview videos and thumbnail caches are stored in this folder (in the sub-folders Recordings, Temp and Cache)."
+                            c:Super.Tip="Choose a fast drive with plenty of free space – a 10-minute Full-HD recording needs roughly 1–2 GB.">
+                        <TextBlock x:Name="WorkFolderText" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                    </Border>
+                    <TextBlock x:Name="WorkFolderInfo" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" Margin="0,4,0,6" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Click="ChooseWorkFolder_Click" Padding="10,5"
+                                c:Super.Caption="Choose Working Folder"
+                                c:Super.Description="Selects the folder for new recordings, preview files and caches."
+                                c:Super.Tip="Existing recordings stay where they are – your projects keep working. Only new files go to the new folder.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8DA;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,6,0"/>
+                                <TextBlock Text="Choose…"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ToolButton}" Click="OpenWorkFolder_Click" Margin="4,0,0,0"
+                                c:Super.Caption="Open in Explorer"
+                                c:Super.Description="Shows the working folder in Windows Explorer."
+                                c:Super.Tip="Look into 'Recordings' to find the raw recordings of all sessions.">
+                            <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="14"/>
+                        </Button>
+                        <Button x:Name="ResetWorkFolderButton" Style="{StaticResource ToolButton}" Click="ResetWorkFolder_Click"
+                                c:Super.Caption="Use Default Folder"
+                                c:Super.Description="Goes back to the default working folder in your user profile (%LocalAppData%\AF.ScreenRecorder)."
+                                c:Super.Tip="Files in the previously chosen folder are not deleted.">
+                            <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="14"/>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Text="OTHER" Style="{StaticResource SectionHeader}" Margin="0,16,0,8"/>
+                    <CheckBox x:Name="RecordClicksBox" Content="Record mouse clicks" Click="RecordOption_Changed" Margin="0,0,0,10"
+                              c:Super.Caption="Mouse Clicks"
+                              c:Super.Description="Remembers every left click, double-click and right click with its position. In the editor each click is shown as an animated, color-coded ring, so viewers see exactly where to click."
+                              c:Super.Tip="The effects are added afterwards – colors and size can be changed or switched off later in the project settings."/>
+                    <CheckBox x:Name="SeparateCursorBox" Content="Record cursor separately (editable)" Click="RecordOption_Changed" Margin="0,0,0,10"
+                              c:Super.Caption="Separate Cursor"
+                              c:Super.Description="The mouse pointer is not burnt into the video but recorded as positions and shapes. In the editor it can then be enlarged, smoothed and hidden when idle – and it zooms correctly with the zoom track."
+                              c:Super.Tip="Recommended for tutorials. Overrides “Record mouse cursor” above."/>
+                    <CheckBox x:Name="RecordKeysBox" Content="Record keyboard shortcuts" Click="RecordOption_Changed" Margin="0,0,0,6"
+                              c:Super.Caption="Keyboard Shortcuts"
+                              c:Super.Description="Remembers key combinations with Ctrl, Alt or Win (e.g. Ctrl+S) so they can be shown as key caps in the video."
+                              c:Super.Tip="Normal typing is never recorded – passwords and texts stay private."/>
+                    <CheckBox x:Name="RecordSpecialKeysBox" Content="… also Enter, Esc, Tab, Del, F-keys" Click="RecordOption_Changed" Margin="26,0,0,10"
+                              c:Super.Caption="Special Keys"
+                              c:Super.Description="Also records single special keys such as Enter, Esc, Tab, Delete and F1–F24."
+                              c:Super.Tip="Helpful for keyboard-driven tutorials; switch it off if it gets too busy."/>
+                    <CheckBox x:Name="CountdownBox" Content="3-second countdown" Click="RecordOption_Changed"
+                              c:Super.Caption="Countdown"
+                              c:Super.Description="Shows 3 – 2 – 1 before the recording starts so you can get ready."
+                              c:Super.Tip="The countdown is never part of the video."/>
+                    <TextBlock Margin="0,14,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" FontSize="12">
+                        <Run Text="During recording:"/><LineBreak/>
+                        <Run Text="Ctrl+Shift+F9  pause / resume"/><LineBreak/>
+                        <Run Text="Ctrl+Shift+F10  stop"/><LineBreak/>
+                        <Run Text="Ctrl+Shift+F8  set a chapter marker"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- ======================= Preview + properties ======================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="420"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="340" MinWidth="280"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Margin="12,12,6,8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border x:Name="PreviewHost" Background="#FF0A0B0E" CornerRadius="8" ClipToBounds="True">
+                    <Grid>
+                        <Viewbox Stretch="Uniform" Margin="8">
+                            <Grid x:Name="StageGrid" Width="1280" Height="720" Background="Black" ClipToBounds="True">
+                                <Image x:Name="FrameImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <MediaElement x:Name="Player" Stretch="Fill" LoadedBehavior="Manual" UnloadedBehavior="Manual" Volume="1"
+                                              ScrubbingEnabled="True" Opacity="0" IsHitTestVisible="False"
+                                              MediaOpened="Player_MediaOpened" MediaEnded="Player_MediaEnded" MediaFailed="Player_MediaFailed"/>
+                                <c:PreviewCanvas x:Name="Preview"
+                                                 c:Super.Caption="Preview"
+                                                 c:Super.Description="Shows the video at the playhead. Text boxes visible at this moment can be selected, moved and resized directly here."
+                                                 c:Super.Tip="Drag a box to move it (it snaps to edges and centre), drag the handles to resize; hold Alt to disable snapping."
+                                                 ToolTipService.InitialShowDelay="2500"/>
+                            </Grid>
+                        </Viewbox>
+
+                        <!-- hint while a shape is being drawn -->
+                        <Border x:Name="DrawHint" Visibility="Collapsed" IsHitTestVisible="False"
+                                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0"
+                                Background="#E61A1D24" BorderBrush="{StaticResource ShapeTrackBrush}" BorderThickness="1"
+                                CornerRadius="8" Padding="14,7">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE70F;" Style="{StaticResource Icon}" Foreground="{StaticResource ShapeTrackBrush}" Margin="0,0,10,0"/>
+                                <TextBlock x:Name="DrawHintText" VerticalAlignment="Center" FontSize="12.5"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- empty state -->
+                        <Border x:Name="EmptyState" Background="#FF0A0B0E" CornerRadius="8">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460">
+                                <Grid Width="72" Height="72" HorizontalAlignment="Center">
+                                    <Ellipse Fill="#26FF4D5E"/>
+                                    <Ellipse Width="34" Height="34" Fill="{StaticResource RecordBrush}"/>
+                                </Grid>
+                                <TextBlock Text="Record your screen" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,18,0,6"/>
+                                <TextBlock Text="Select any area of the screen, record it and turn it into a polished video with cuts, transitions, text boxes and music."
+                                           TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource TextDimBrush}" LineHeight="20"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                                    <Button Style="{StaticResource RecordButton}" Click="Record_Click" Padding="20,10" Margin="0,0,10,0"
+                                            c:Super.Caption="Start a New Recording"
+                                            c:Super.Description="Opens the area selection. Drag a rectangle, click a window or click the desktop for the whole screen."
+                                            c:Super.Tip="Press Enter to start recording once the area is selected." c:Super.Shortcut="Ctrl+R">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="10" Height="10" Fill="White" Margin="0,0,8,0"/>
+                                            <TextBlock Text="New Recording" FontSize="14"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Click="ImportVideo_Click" Padding="16,10" Margin="0,0,10,0"
+                                            c:Super.Caption="Import Video" c:Super.Description="Edit an existing video file instead of a new recording."
+                                            c:Super.Tip="You can mix recordings and imported videos on one timeline.">
+                                        <TextBlock Text="Import Video" FontSize="14"/>
+                                    </Button>
+                                    <Button Click="Open_Click" Padding="16,10"
+                                            c:Super.Caption="Open Project" c:Super.Description="Continue editing a project you saved earlier." c:Super.Shortcut="Ctrl+O">
+                                        <TextBlock Text="Open Project" FontSize="14"/>
+                                    </Button>
+                                </StackPanel>
+                                <!-- up to three recently used projects (filled in code) -->
+                                <StackPanel x:Name="RecentPanel" Margin="0,30,0,0" Visibility="Collapsed">
+                                    <TextBlock Text="RECENT PROJECTS" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                    <StackPanel x:Name="RecentList"/>
+                                </StackPanel>
+
+                                <TextBlock x:Name="FfmpegWarning" Visibility="Collapsed" Margin="0,22,0,0" TextWrapping="Wrap" TextAlignment="Center"
+                                           Foreground="{StaticResource TextTrackBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- busy overlay (preview rendering, import) -->
+                        <Border x:Name="BusyOverlay" Background="#D90A0B0E" CornerRadius="8" Visibility="Collapsed">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="320">
+                                <TextBlock x:Name="BusyText" Text="Rendering preview…" FontSize="15" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                                <ProgressBar x:Name="BusyProgress" Height="6" Minimum="0" Maximum="1" Foreground="{StaticResource AccentBrush}"
+                                             Background="{StaticResource Bg3Brush}" BorderThickness="0"/>
+                                <Button x:Name="BusyCancel" Content="Cancel" HorizontalAlignment="Center" Margin="0,14,0,0" Click="BusyCancel_Click"
+                                        c:Super.Caption="Cancel" c:Super.Description="Stops the running operation."/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- transport -->
+                <Grid Grid.Row="1" Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TimeText" VerticalAlignment="Center" FontFamily="Consolas" FontSize="14"
+                               c:Super.Caption="Playhead Position" c:Super.Description="Current position / total length of the finished video."/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Style="{StaticResource ToolButton}" Click="GoStart_Click"
+                                c:Super.Caption="Go to Start" c:Super.Description="Moves the playhead to the beginning of the video." c:Super.Shortcut="Home">
+                            <TextBlock Text="&#xE892;" Style="{StaticResource Icon}"/>
+                        </Button>
+                        <Button Style="{StaticResource ToolButton}" Click="PrevFrame_Click"
+                                c:Super.Caption="Previous Frame" c:Super.Description="Steps one frame back."
+                                c:Super.Tip="Hold Shift to jump one second." c:Super.Shortcut="←">
+                            <TextBlock Text="&#xE76B;" Style="{StaticResource Icon}"/>
+                        </Button>
+                        <Button x:Name="PlayButton" Click="Play_Click" Width="48" Height="40" Margin="6,0" Padding="0"
+                                Style="{StaticResource AccentButton}"
+                                c:Super.Caption="Play / Pause"
+                                c:Super.Description="Plays the finished result – with cuts, transitions, text boxes and music – starting at the playhead."
+                                c:Super.Tip="A fast preview is rendered the first time after each change; afterwards playback starts immediately."
+                                c:Super.Shortcut="Space">
+                            <TextBlock x:Name="PlayGlyph" Text="&#xE768;" Style="{StaticResource Icon}" FontSize="18"/>
+                        </Button>
+                        <Button Style="{StaticResource ToolButton}" Click="NextFrame_Click"
+                                c:Super.Caption="Next Frame" c:Super.Description="Steps one frame forward."
+                                c:Super.Tip="Hold Shift to jump one second." c:Super.Shortcut="→">
+                            <TextBlock Text="&#xE76C;" Style="{StaticResource Icon}"/>
+                        </Button>
+                        <Button Style="{StaticResource ToolButton}" Click="GoEnd_Click"
+                                c:Super.Caption="Go to End" c:Super.Description="Moves the playhead to the end of the video." c:Super.Shortcut="End">
+                            <TextBlock Text="&#xE893;" Style="{StaticResource Icon}"/>
+                        </Button>
+                        <Border Width="1" Margin="8,8" Background="{StaticResource BorderBrush}"/>
+                        <Button x:Name="SnapshotButton" Style="{StaticResource ToolButton}" Click="SaveFrame_Click"
+                                c:Super.Caption="Save Frame as PNG"
+                                c:Super.Description="Saves the finished picture at the playhead as a PNG image in the original video size – with all shapes, click effects and text boxes, exactly as in the exported video."
+                                c:Super.Tip="Ctrl+Shift+C copies the frame to the clipboard instead – handy for pasting into documents or chats."
+                                c:Super.Shortcut="P">
+                            <TextBlock Text="&#xE722;" Style="{StaticResource Icon}"/>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock x:Name="PreviewModeText" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextDimBrush}" FontSize="12"/>
+                </Grid>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="Transparent"/>
+
+            <!-- properties -->
+            <Border Grid.Column="2" Background="{StaticResource Bg1Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ContentControl x:Name="PropertiesHost" Margin="18,16,18,24" Focusable="False"/>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <GridSplitter Grid.Row="2" Height="6" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"/>
+
+        <!-- ======================= Timeline ======================= -->
+        <Border Grid.Row="3" Background="{StaticResource Bg1Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <DockPanel Margin="12,6,12,4" LastChildFill="False">
+                    <TextBlock DockPanel.Dock="Left" Text="TIMELINE" Style="{StaticResource SectionHeader}" Margin="0" VerticalAlignment="Center"/>
+                    <TextBlock DockPanel.Dock="Left" Margin="14,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource HintTextBrush}"
+                               Text="Drag edges to cut · drag video clips to reorder · Ctrl+wheel to zoom · Alt disables snapping"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Click="ZoomFit_Click"
+                            c:Super.Caption="Fit Timeline" c:Super.Description="Zooms the timeline so the whole project is visible." c:Super.Shortcut="Ctrl+0">
+                        <TextBlock Text="&#xE9A6;" Style="{StaticResource Icon}"/>
+                    </Button>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Click="ZoomIn_Click"
+                            c:Super.Caption="Zoom In" c:Super.Description="Shows more detail – useful for frame-exact cuts."
+                            c:Super.Tip="Ctrl + mouse wheel over the timeline zooms around the mouse pointer." c:Super.Shortcut="Ctrl++">
+                        <TextBlock Text="&#xE8A3;" Style="{StaticResource Icon}"/>
+                    </Button>
+                    <Slider DockPanel.Dock="Right" x:Name="ZoomSlider" Width="140" Minimum="0" Maximum="1" Margin="4,0"
+                            ValueChanged="ZoomSlider_ValueChanged"
+                            c:Super.Caption="Timeline Zoom" c:Super.Description="Changes how many seconds are visible on the timeline."/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Click="ZoomOut_Click"
+                            c:Super.Caption="Zoom Out" c:Super.Description="Shows a longer part of the project." c:Super.Shortcut="Ctrl+-">
+                        <TextBlock Text="&#xE71F;" Style="{StaticResource Icon}"/>
+                    </Button>
+                </DockPanel>
+
+                <!-- tracks scroll vertically when the window is too small for all of them -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="132"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- track headers: heights match TimelineControl constants -->
+                    <StackPanel>
+                        <Border Height="36"/>
+                        <Border Height="84" Style="{StaticResource TrackHeader}"
+                                c:Super.Caption="Video Track"
+                                c:Super.Description="Your recordings and imported videos, played one after the other. Cut them, change their order and add transitions between them."
+                                c:Super.Tip="Each pause during a recording becomes its own clip here.">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE714;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentLightBrush}" Margin="0,0,8,0"/>
+                                <TextBlock Text="Video" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Height="8"/>
+                        <Border Height="40" Style="{StaticResource TrackHeader}"
+                                c:Super.Caption="Camera Track"
+                                c:Super.Description="Your camera, recorded together with the screen and shown as a picture-in-picture overlay. Each part is linked to its video clip, so cutting the video also cuts the camera. Select a part to set the size, position and shape of the overlay – in the properties or directly in the preview."
+                                c:Super.Tip="Split a camera part (S) to move the overlay at a certain moment or to hide it there (H). The mute button switches the whole overlay off.">
+                            <DockPanel VerticalAlignment="Center" LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" Text="&#xE8B8;" Style="{StaticResource Icon}" Foreground="{StaticResource CameraTrackBrush}" Margin="0,0,8,0"/>
+                                <TextBlock DockPanel.Dock="Left" Text="Camera" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Button x:Name="CameraMuteButton" DockPanel.Dock="Right" Style="{StaticResource ToolButton}"
+                                        MinWidth="26" MinHeight="26" Padding="4" Margin="0,0,-6,0" IsEnabled="False"
+                                        Click="CameraMute_Click"
+                                        c:Super.Caption="Mute Camera Track"
+                                        c:Super.Description="Switches the camera overlay off for the whole video – in the preview and in the export. The camera parts stay on the track, so you can switch it on again at any time."
+                                        c:Super.Tip="To hide the camera only for a part of the video, split the camera part and hide the piece (H).">
+                                    <TextBlock x:Name="CameraMuteGlyph" Text="&#xE714;" Style="{StaticResource Icon}" FontSize="13"/>
+                                </Button>
+                            </DockPanel>
+                        </Border>
+                        <Border Height="8"/>
+                        <Border Height="34" Style="{StaticResource TrackHeader}"
+                                c:Super.Caption="Zoom Track"
+                                c:Super.Description="Zooms into the screen video – smoothly in, hold, smoothly out. Select a zoom to set its strength and the zoomed area directly in the preview (drag the bright window, drag its corners for the strength)."
+                                c:Super.Tip="'Auto zoom' creates a zoom for every group of clicks – the classic look of professional tutorials. Camera, shapes and texts are not zoomed.">
+                            <DockPanel VerticalAlignment="Center" LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" Text="&#xE71E;" Style="{StaticResource Icon}" Foreground="#FFFFC13B" Margin="0,0,8,0"/>
+                                <TextBlock DockPanel.Dock="Left" Text="Zoom" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Button x:Name="AutoZoomButton" DockPanel.Dock="Right" Style="{StaticResource ToolButton}"
+                                        MinWidth="26" MinHeight="24" Padding="4,2" Margin="0,0,-6,0" Click="AutoZoom_Click"
+                                        c:Super.Caption="Auto Zoom"
+                                        c:Super.Description="Creates zooms from the recorded mouse clicks: clicks close to each other in time and place become one zoom that starts just before the first click and ends shortly after the last one."
+                                        c:Super.Tip="Run it again after cutting – automatic zooms are replaced, zooms you added or changed by hand are kept.">
+                                    <TextBlock Text="Auto" FontSize="11" FontWeight="SemiBold"/>
+                                </Button>
+                            </DockPanel>
+                        </Border>
+                        <Border Height="8"/>
+                        <Border Height="46" Style="{StaticResource TrackHeader}"
+                                c:Super.Caption="Text Track"
+                                c:Super.Description="Text boxes shown as overlay on top of the video. The length of a box on this track defines how long it is visible."
+                                c:Super.Tip="Double-click an empty spot on this track to add a text box there.">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE8D2;" Style="{StaticResource Icon}" Foreground="{StaticResource TextTrackBrush}" Margin="0,0,8,0"/>
+                                <TextBlock Text="Text" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Height="8"/>
+                        <Border Height="{Binding ShapeTrackHeight, ElementName=Timeline}" Style="{StaticResource TrackHeader}"
+                                c:Super.Caption="Shape Track"
+                                c:Super.Description="Rectangles, ellipses, lines, arrows and spotlights drawn on top of the video to highlight things. The length of a clip defines how long the figure is visible."
+                                c:Super.Tip="Figures may overlap in time – overlapping clips are shown in stacked rows. Make the timeline area taller (drag the splitter above it) and this track grows, so stacked shapes are easier to see and edit.">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M2,10 H9 V15 H2 Z M10.5,1.5 L15,9 H6 Z" Stroke="{StaticResource ShapeTrackBrush}" StrokeThickness="1.4"
+                                      StrokeLineJoin="Round" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0"/>
+                                <TextBlock Text="Shapes" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Height="8"/>
+                        <Border Height="50" Style="{StaticResource TrackHeader}"
+                                c:Super.Caption="Voice Track"
+                                c:Super.Description="Your microphone, recorded as a separate track. Each part is linked to its video clip: cutting the video also cuts the voice at the same place. Volume, fades, trimming, splitting and deleting parts work on the voice alone."
+                                c:Super.Tip="Switch on 'Voice track' in the bar below the selected recording area before you press Record.">
+                            <DockPanel VerticalAlignment="Center" LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" Text="&#xE720;" Style="{StaticResource Icon}" Foreground="{StaticResource VoiceTrackBrush}" Margin="0,0,8,0"/>
+                                <TextBlock DockPanel.Dock="Left" Text="Voice" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <!-- opens the voice enhancement (de-esser, noise reduction, EQ, compressor …) -->
+                                <Button x:Name="VoiceEnhanceButton" DockPanel.Dock="Right" Style="{StaticResource ToolButton}"
+                                        MinWidth="26" MinHeight="26" Padding="4" Margin="0,0,-6,0" IsEnabled="False"
+                                        Click="VoiceEnhance_Click"
+                                        c:Super.Caption="Voice Enhancement"
+                                        c:Super.Description="Opens the studio processing for the voice: noise reduction, de-hum, de-click, noise gate, de-plosive, de-esser, equalizer, compressor, leveler, loudness normalization and limiter – with presets and an automatic setup."
+                                        c:Super.Tip="The window stays in front while you play the video: every change is heard live. Each voice clip has its own settings.">
+                                    <Grid Width="16" Height="16">
+                                        <!-- three mixer faders -->
+                                        <Path Data="M3,2 V14 M8,2 V14 M13,2 V14" Stroke="{StaticResource TextDimBrush}" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Path Data="M1.2,9 H4.8 M6.2,4.5 H9.8 M11.2,11 H14.8" Stroke="#FFFF6B9B" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    </Grid>
+                                </Button>
+                            </DockPanel>
+                        </Border>
+                        <Border Height="8"/>
+                        <Border Height="58" Style="{StaticResource TrackHeader}"
+                                c:Super.Caption="Music Track"
+                                c:Super.Description="Background music from MP3 files. Several files can be placed one after another; volume and fades are set per clip. The yellow line is the volume automation of the whole track: Ctrl+Click adds a point, drag points to shape the volume over time, double-click removes a point."
+                                c:Super.Tip="Lower the music while you speak: four points – 100 %, down to ~20 %, stay, back up to 100 %.">
+                            <DockPanel VerticalAlignment="Center" LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" Text="&#xEC4F;" Style="{StaticResource Icon}" Foreground="{StaticResource AudioTrackBrush}" Margin="0,0,8,0"/>
+                                <TextBlock DockPanel.Dock="Left" Text="Music" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <!-- resets the whole volume automation of the track in one click -->
+                                <Button x:Name="ResetAutomationButton" DockPanel.Dock="Right" Style="{StaticResource ToolButton}"
+                                        MinWidth="26" MinHeight="26" Padding="4" Margin="0,0,-6,0" IsEnabled="False"
+                                        Click="ClearMusicAutomation_Click"
+                                        c:Super.Caption="Reset Volume Automation"
+                                        c:Super.Description="Removes all points of the yellow volume line at once – the music plays at its normal clip volume again."
+                                        c:Super.Tip="Only active when the music track has automation points. Undo with Ctrl+Z.">
+                                    <Grid Width="16" Height="16">
+                                        <!-- volume curve with a small reset arrow -->
+                                        <Path Data="M1,11 L5,11 L8,5 L11,9 L15,9" Stroke="#FFFFD84D" StrokeThickness="1.4"
+                                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="8" Foreground="{StaticResource TextBrush}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-3,-3"/>
+                                    </Grid>
+                                </Button>
+                                <!-- creates the automation from the loudness of the voice track -->
+                                <Button x:Name="AutoLevelButton" DockPanel.Dock="Right" Style="{StaticResource ToolButton}"
+                                        MinWidth="26" MinHeight="26" Padding="4" Margin="0,0,2,0" IsEnabled="False"
+                                        Click="AutoLevelMusic_Click"
+                                        c:Super.Caption="Level Music to Voice"
+                                        c:Super.Description="Creates the volume automation automatically from the voice track: where your voice gets clearly louder or quieter for more than 3 seconds, the music follows with a soft fade, so voice and music end up at nearly the same loudness. Speaking pauses keep the current level."
+                                        c:Super.Tip="Needs a voice track and music. Replaces the current yellow line – fine-tune the points afterwards with the mouse, undo with Ctrl+Z.">
+                                    <Grid Width="16" Height="16">
+                                        <!-- voice wave (pink) driving the volume line (yellow) -->
+                                        <Path Data="M1.5,6 L1.5,10 M4,3.5 L4,12.5 M6.5,6.5 L6.5,9.5" Stroke="#FFFF6B9B" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Path Data="M8.5,12 L10.5,12 L13,5 L15.5,5" Stroke="#FFFFD84D" StrokeThickness="1.4"
+                                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    </Grid>
+                                </Button>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <ScrollViewer x:Name="TimelineScroll" Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  Focusable="False">
+                        <c:TimelineControl x:Name="Timeline" HorizontalAlignment="Left"
+                                           c:Super.Caption="Timeline"
+                                           c:Super.Description="Arrange your movie here. Click to move the playhead, click a clip to select it, drag clip edges to cut and drag video clips to reorder them."
+                                           c:Super.Tip="Right-click a clip for more actions. Clip edges snap to the playhead and to other clips."
+                                           ToolTipService.InitialShowDelay="2500"/>
+                    </ScrollViewer>
+                </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- ======================= Status bar ======================= -->
+        <Border Grid.Row="4" Background="{StaticResource Bg0Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,4">
+            <DockPanel>
+                <TextBlock x:Name="FfmpegStatus" DockPanel.Dock="Right" FontSize="12" Foreground="{StaticResource TextDimBrush}"/>
+                <TextBlock x:Name="StatusText" FontSize="12" Foreground="{StaticResource TextDimBrush}" Text="Ready"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,99 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <RootNamespace>AF.ScreenRecorder</RootNamespace>
+    <AssemblyName>AF.ScreenRecorder</AssemblyName>
+
+    <Product>AF.SCREENRECORDER</Product>
+    <AssemblyTitle>AF.SCREENRECORDER (AF.DVR - 1)</AssemblyTitle>
+    <Description>AF.DVR - 1 – screen recorder and video editor</Description>
+    <Company>AF</Company>
+    <Copyright>© AF $([System.DateTime]::Now.Year)</Copyright>
+    <Version>1.0.0</Version>
+
+    <!-- Allows "dotnet build" on non-Windows CI machines -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <!-- Release = what the setup ships: self-contained x64, so end users need no .NET runtime -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- AI background separation of the camera (Robust Video Matting, CPU) -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\AppLogo.png" />
+    <Resource Include="Assets\AboutSide.png" />
+    <!-- ffmpeg.exe in src/AF.ScreenRecorder/ffmpeg/ is copied next to the app (and packed into the setup) -->
+    <None Update="ffmpeg\**\*.exe" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- =====================================================================
+       Setup: after every RELEASE build, Inno Setup 7 creates
+       installer\Output\AF.ScreenRecorder-Setup-<Version>.exe (includes ffmpeg.exe).
+       Disable with:  dotnet build -c Release -p:BuildSetup=false
+       ISCC.exe:      taken from the environment variable INNOSETUP_ISCC (see below)
+       ===================================================================== -->
+  <PropertyGroup>
+    <BuildSetup Condition="'$(BuildSetup)' == ''">true</BuildSetup>
+    <SolutionRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</SolutionRoot>
+    <SetupScript>$(SolutionRoot)\installer\AF.ScreenRecorder.iss</SetupScript>
+    <SetupOutputDir>$(SolutionRoot)\installer\Output</SetupOutputDir>
+    <FfmpegDir>$(MSBuildProjectDirectory)\ffmpeg</FfmpegDir>
+    <FfmpegExe>$(FfmpegDir)\ffmpeg.exe</FfmpegExe>
+
+    <!-- ISCC.exe of Inno Setup 7 always comes from the environment variable INNOSETUP_ISCC.
+         It may contain the full path to ISCC.exe or the Inno Setup folder; surrounding quotes are ignored.
+         Example (once, then restart Visual Studio):  setx INNOSETUP_ISCC "C:\Program Files (x86)\Inno Setup 7\ISCC.exe" -->
+    <_IsccEnv>$([System.Environment]::GetEnvironmentVariable('INNOSETUP_ISCC'))</_IsccEnv>
+    <_IsccEnv>$(_IsccEnv.Trim().Trim('"').TrimEnd('\'))</_IsccEnv>
+    <InnoSetupCompiler Condition="'$(_IsccEnv)' != '' and '$(_IsccEnv.ToLowerInvariant().EndsWith(`.exe`))' == 'true'">$(_IsccEnv)</InnoSetupCompiler>
+    <InnoSetupCompiler Condition="'$(_IsccEnv)' != '' and '$(_IsccEnv.ToLowerInvariant().EndsWith(`.exe`))' != 'true'">$(_IsccEnv)\ISCC.exe</InnoSetupCompiler>
+  </PropertyGroup>
+
+  <Target Name="CreateSetup" AfterTargets="PostBuildEvent"
+          Condition="'$(Configuration)' == 'Release' and '$(BuildSetup)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(OS)' == 'Windows_NT'">
+
+    <Warning Condition="'$(InnoSetupCompiler)' == ''"
+             Text="Environment variable INNOSETUP_ISCC is not set – no setup was created. Set it to the path of ISCC.exe (Inno Setup 7), e.g.  setx INNOSETUP_ISCC &quot;C:\Program Files (x86)\Inno Setup 7\ISCC.exe&quot;  and restart Visual Studio." />
+    <Warning Condition="'$(InnoSetupCompiler)' != '' and !Exists('$(InnoSetupCompiler)')"
+             Text="INNOSETUP_ISCC points to &quot;$(InnoSetupCompiler)&quot;, but that file does not exist – no setup was created." />
+
+    <!-- ffmpeg.exe is part of the setup: fetch it automatically if it isn't there yet -->
+    <Message Condition="'$(InnoSetupCompiler)' != '' and !Exists('$(FfmpegExe)')" Importance="high"
+             Text="AF.SCREENRECORDER: ffmpeg.exe not found in $(FfmpegDir) – downloading it (tools\Get-FFmpeg.ps1) …" />
+    <Exec Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)') and !Exists('$(FfmpegExe)')"
+          Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(SolutionRoot)\tools\Get-FFmpeg.ps1&quot; -Destination &quot;$(FfmpegDir)&quot;" />
+    <Error Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)') and !Exists('$(FfmpegExe)')"
+           Text="ffmpeg.exe is required for the setup. Put it into $(FfmpegDir) (e.g. from https://www.gyan.dev/ffmpeg/builds/)." />
+
+    <PropertyGroup>
+      <_AppBinDir>$(TargetDir.TrimEnd('\'))</_AppBinDir>
+    </PropertyGroup>
+
+    <Message Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)')" Importance="high"
+             Text="AF.SCREENRECORDER: creating setup with $(InnoSetupCompiler) …" />
+    <Exec Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)')"
+          Command="&quot;$(InnoSetupCompiler)&quot; /Qp &quot;/DMyAppVersion=$(Version)&quot; &quot;/DAppBinDir=$(_AppBinDir)&quot; &quot;/DFfmpegExe=$(FfmpegExe)&quot; &quot;/O$(SetupOutputDir)&quot; &quot;$(SetupScript)&quot;" />
+    <Message Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)')" Importance="high"
+             Text="AF.SCREENRECORDER: setup created → $(SetupOutputDir)\AF.ScreenRecorder-Setup-$(Version).exe" />
+  </Target>
+
+</Project>

@@ -1,0 +1,107 @@
+<Window x:Class="AF.ScreenRecorder.Views.RegionOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:AF.ScreenRecorder.Controls"
+        xmlns:v="clr-namespace:AF.ScreenRecorder.Views"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        ShowInTaskbar="False" Topmost="True" WindowStartupLocation="Manual" Cursor="Cross"
+        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" Title="Select recording area">
+    <Grid x:Name="Root" Background="#01000000">
+        <v:SelectionVisual x:Name="Layer" IsHitTestVisible="False"/>
+
+        <!-- hint -->
+        <Border x:Name="Hint" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,28,0,0"
+                Background="#E61A1D24" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10"
+                Padding="18,10" IsHitTestVisible="False">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE7A8;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentLightBrush}" Margin="0,0,10,0"/>
+                <TextBlock VerticalAlignment="Center">
+                    <Run Text="Drag" FontWeight="SemiBold"/><Run Text=" to select an area   ·   "/>
+                    <Run Text="Click" FontWeight="SemiBold"/><Run Text=" a window or the desktop   ·   "/>
+                    <Run Text="A" FontWeight="SemiBold"/><Run Text=" = 16:9   ·   "/>
+                    <Run Text="Enter" FontWeight="SemiBold"/><Run Text=" to record   ·   "/>
+                    <Run Text="Esc" FontWeight="SemiBold"/><Run Text=" to cancel"/>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <Canvas>
+            <Border x:Name="ActionBar" Visibility="Collapsed" Background="#F21A1D24" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="10" Padding="6" Cursor="Arrow">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.5"/>
+                </Border.Effect>
+                <StackPanel Orientation="Horizontal">
+                    <Border x:Name="RestoredBadge" Visibility="Collapsed" Background="#334F8CFF" BorderBrush="{StaticResource AccentBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="4,0,0,0" VerticalAlignment="Center"
+                            c:Super.Caption="Same Area as Before"
+                            c:Super.Description="This is the area of your previous recording in this session. Press Enter or Record to continue at exactly the same place – all steps get the same size and fit seamlessly together on the timeline."
+                            c:Super.Tip="Drag the selection or its handles to change it, or simply draw a new area.">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE81C;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource AccentLightBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="Last area" FontSize="12" Foreground="{StaticResource AccentLightBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="SizeText" VerticalAlignment="Center" Margin="10,0,12,0" FontFamily="Consolas"
+                               Foreground="{StaticResource TextDimBrush}"/>
+                    <ToggleButton x:Name="VoiceToggle" Margin="0,0,8,0" Padding="9,5" Click="VoiceToggle_Click"
+                                  c:Super.Caption="Microphone on Separate Voice Track"
+                                  c:Super.Description="Records your microphone onto its own 'Voice' track in the editor (next to the music track). There you can change its volume and fades, trim it, split it and delete parts – e.g. a cough – without touching the video. Cutting the video always cuts the voice at the same place."
+                                  c:Super.Tip="When this is switched on, the microphone is recorded even if it is disabled in the recording options. Off = the microphone stays part of the video clip's sound.">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE720;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,6,0"/>
+                            <TextBlock Text="Voice track" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton x:Name="CameraToggle" Margin="0,0,8,0" Padding="9,5" Click="CameraToggle_Click"
+                                  c:Super.Caption="Record the Camera"
+                                  c:Super.Description="Records your camera (webcam) together with the screen onto its own 'Camera' track. In the editor it is shown as a picture-in-picture overlay: you choose its size, position and shape at any time, hide it for single parts or mute the whole track."
+                                  c:Super.Tip="Choose the camera and its resolution in the recording options (gear next to Record). Grey = no camera was found.">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE714;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="CameraToggleText" Text="Camera" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ToggleButton>
+                    <Button x:Name="RecordButton" Style="{StaticResource RecordButton}" Click="Record_Click" Margin="0,0,6,0"
+                            c:Super.Caption="Start Recording"
+                            c:Super.Description="Starts recording the highlighted area. A small control bar lets you pause or stop the recording."
+                            c:Super.Tip="Each pause creates a separate clip in the editor – handy for cutting later."
+                            c:Super.Shortcut="Enter">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="10" Height="10" Fill="White" Margin="0,0,8,0"/>
+                            <TextBlock Text="Record"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Click="Aspect169_Click" Margin="0,0,2,0" Padding="8,4"
+                            c:Super.Caption="Adjust to 16:9"
+                            c:Super.Description="Changes the size of the frame to exactly 16:9 – the format of YouTube, presentations and most screens. The centre of the frame stays where it is."
+                            c:Super.Tip="16:9 recordings fill the player completely, without black bars at the sides or at the top."
+                            c:Super.Shortcut="A">
+                        <Border BorderBrush="{StaticResource TextBrush}" BorderThickness="1.5" CornerRadius="3" Padding="4,1">
+                            <TextBlock Text="16:9" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Click="FullScreen_Click" Margin="0,0,2,0"
+                            c:Super.Caption="Whole Screen"
+                            c:Super.Description="Selects the complete monitor this bar is on."
+                            c:Super.Tip="Clicking on an empty part of the desktop does the same."
+                            c:Super.Shortcut="F">
+                        <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}"/>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Click="Reselect_Click" Margin="0,0,2,0"
+                            c:Super.Caption="Select Again"
+                            c:Super.Description="Discards the current selection so you can draw a new one."
+                            c:Super.Tip="You can also simply start dragging outside the current selection.">
+                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}"/>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Click="Cancel_Click"
+                            c:Super.Caption="Cancel"
+                            c:Super.Description="Closes the area selection without recording and returns to the editor."
+                            c:Super.Shortcut="Esc">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}"/>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</Window>
