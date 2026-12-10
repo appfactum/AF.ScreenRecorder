@@ -1,144 +1,164 @@
 # AF.SCREENRECORDER (AF.DVR - 1) – Screen Recorder & Video Editor (WPF, .NET 10)
 
-Bildschirmbereich aufnehmen, danach in einem Timeline-Editor schneiden, anordnen, mit Übergängen versehen,
-Text-Overlays und Hintergrundmusik hinzufügen und als MP4 exportieren. Oberfläche auf Englisch, jedes
-Bedienelement mit SuperToolTip (Caption, Beschreibung, Tipp, ggf. Tastenkürzel).
+Record an area of the screen, then cut and arrange it in a timeline editor, add transitions, text overlays and
+background music, and export it as MP4. Free and open source. 
+
+   ## HIGHLIGHTS
+   #### Record any area an screen
+   - a window, a region or the whole screen – on any monitor
+   - adjust recording area to various screen aspect ratios (16:9 etc.) with ohne click
+   #### System audio and microphone
+   - recorded on separate tracks, perfectly in sync
+   - advanced audio enhancement techncis and filters to polish your voice
+   #### You in the picture
+   - your camera as picture-in-picture – placed, sized and shown exactly where you want
+   - blur or remove backgrounl with local running ai
+   #### Every click visible
+   - color-coded rings for left, double and right clicks
+   - on screen display of key inputs 
+   #### Step by step
+   - record several takes in exactly the same area
+   #### Edit on a timeline
+   - cut, rearrange and blend clips with 19 transitions
+   #### Text boxes that always fit
+   - the font size is chosen automatically
+   #### Arrows, shapes and spotlights
+   - point out exactly what matters
+   #### Corporate Identity 
+   - use the build in 'brand kit' to give your videos allways a professional touch
+   #### Background music
+   - import MP3 files with fades and volume control
+   #### Export in one click
+   - MP4 for every player – or any frame as PNG
 
 ## Screenshots 
-
-#### Anwendungsfenster mit geladenem Projekt
 <picture>
   <img src="docs/screenshot1.png" alt="AF.ScreenRecorder" width="100%">
 </picture>
 
-#### Erweiterte Bearbeitung der Sprecherstimmen-Spur
-<picture>
-  <img src="docs/screenshot2.png" alt="Voce enhancements">
-</picture>
+## Requirements
 
-## Voraussetzungen
-
-* Windows 10 (2004+) / Windows 11, Visual Studio 2026 oder .NET 10 SDK
-* **FFmpeg** (wird für Aufnahme, Vorschau und Export verwendet, ≥ 5.0, empfohlen 7.x):
-  * `winget install Gyan.FFmpeg` **oder**
-  * `ffmpeg.exe` nach `src/AF.ScreenRecorder/ffmpeg/` legen – wird beim Build neben die EXE kopiert.
-  * Alternativ fragt die App beim ersten Bedarf nach dem Pfad (wird gespeichert).
+* Windows 10 (2004+) / Windows 11, Visual Studio 2026 or the .NET 10 SDK
+* **FFmpeg** (used for recording, preview and export, ≥ 5.0, 7.x recommended):
+  * `winget install Gyan.FFmpeg` **or**
+  * put `ffmpeg.exe` into `src/AF.ScreenRecorder/ffmpeg/` – it is copied next to the EXE during the build.
+  * Alternatively, the app asks for the path the first time it needs FFmpeg (the path is remembered).
 
 ```
-dotnet build -c Release          # baut die App und das Setup
+dotnet build -c Release          # builds the app and the setup
 dotnet run --project src/AF.ScreenRecorder
 ```
 
-## Funktionen
+## Features
 
-| Bereich | Umsetzung |
+| Area | Implementation |
 |---|---|
-| Bereichsauswahl | Overlay pro Monitor (Per-Monitor-DPI v2): Rechteck aufziehen, Fenster anklicken (Snap auf Fensterrahmen), Desktop anklicken = ganzer Monitor; Anfasser zum Nachjustieren, Größenanzeige in echten Pixeln. **16:9-Knopf** (Taste A) passt den Rahmen pixelgenau auf 16:9 an (Breite und Mitte bleiben, Größe in 32×18-Schritten). **Mehrstufige Aufnahmen:** Beim nächsten „Record“ in derselben Sitzung ist der Bereich der letzten Aufnahme pixelgenau vorausgewählt („Last area“) – Enter startet sofort an gleicher Stelle |
-| Aufnahme | FFmpeg `gdigrab` → H.264 (ultrafast, CRF 16) in MKV; Countdown, Pause/Fortsetzen (jede Pause = eigener Clip), globale Hotkeys Ctrl+Shift+F9/F10; Rahmen und Steuerleiste sind per `WDA_EXCLUDEFROMCAPTURE` unsichtbar für die Aufnahme |
-| Ton bei der Aufnahme | **Systemton** (WASAPI-Loopback, „was du hörst“) und **Mikrofon** (WASAPI, Gerät wählbar) – eigene COM-Interop, keine Fremdbibliothek. Beide werden live über Named Pipes in denselben FFmpeg-Prozess wie das Bild gespeist und landen synchron als zwei getrennte Tonspuren in der MKV. Stille im Systemton wird mit Nullen aufgefüllt, damit die Spur nie verrutscht. Pegelanzeigen in der Aufnahmeleiste |
-| Mausklick-Effekte | Während der Aufnahme protokolliert ein systemweiter Maus-Hook jeden Klick (Zeit + Position, Doppelklick-Erkennung mit der Windows-Doppelklickzeit; Klicks auf die Aufnahmeleiste werden ignoriert). Im Video erscheint ein animierter Ring: **Linksklick** blau, **Doppelklick** orange mit zwei Ringen, **Rechtsklick** pink mit gestricheltem Ring. Farben, Größe und Ein/Aus in den Projekteinstellungen; die Effekte folgen allen Schnitten, sind in der Vorschau sichtbar und als farbige Punkte auf der Timeline markiert |
-| Videospur | Clips nacheinander; Kanten ziehen = schneiden, Clip seitlich ziehen = umsortieren, Split am Playhead, Filmstreifen-Thumbnails |
-| Übergänge | 19 Effekte (Crossfade, Fade Black/White, Wipes, Slides, Circle, Radial, Pixelize, Zoom …) über den runden Marker zwischen zwei Clips; Dauer pro Übergang |
-| Textspur | Textboxen als Clips (Dauer = Länge auf der Spur), Breite/Höhe/Position, Hintergrund- und Textfarbe (mit Deckkraft, **Pipette**: Farbe von einem beliebigen Bildschirmpunkt übernehmen – eingefrorener Bildschirm mit Lupe), 9 Ausrichtungen, Innenabstand, Eckenradius, Ein-/Ausblenden. **Schriftgröße automatisch** maximal, ohne Wörter zu trennen. Boxen direkt in der Vorschau verschieben/skalieren (Snapping an Rand/Mitte) |
-| Ton im Editor | Der Ton gehört zum Videoclip: er folgt jedem Schnitt, Split und Umsortieren und wird bei Übergängen zusammen mit dem Bild per `acrossfade` überblendet. Lautstärke für Systemton und Mikrofon getrennt pro Clip (0–200 %, „Apply to all clips“), Wellenform im Clip. Importierte Videos behalten ihren Originalton |
-| Shapes-Spur | Rechteck, Ellipse, Linie, Pfeil, Doppelpfeil, Spotlight (Rechteck/Ellipse) zum Hervorheben. Figur wählen (Toolbar „Shape“, Taste G, Alt+1…7 oder Doppelklick auf die Spur) und in der Vorschau aufziehen; Klick = Standardgröße, Shift = Quadrat/Kreis bzw. 45°-Schritte. Gefüllt oder ungefüllt, Linienfarbe/-stärke, durchgezogen/gestrichelt/gepunktet, Eckenradius, Schatten, Ein-/Ausblenden. Figuren dürfen sich zeitlich überlappen (Unterzeilen in der Spur; die Shapes-Spur wächst mit der Höhe des Timeline-Bereichs, sodass gestapelte Figuren gut lesbar bleiben); Linien/Pfeile werden an ihren Endpunkten bearbeitet. Der zuletzt verwendete Stil wird im Projekt gemerkt. Stapelreihenfolge: Video → Figuren → Klick-Effekte → Texte |
-| Text-Vorlage | Neue Textboxen übernehmen die Einstellungen der zuletzt erstellten/bearbeiteten Textbox (Größe, Position, Farben, Ausrichtung, Innenabstand, Ecken, Ein-/Ausblenden, Dauer). Die Vorlage wird in der Projektdatei gespeichert |
-| Musik-Automation | Gelbe Lautstärkekurve über der ganzen Music-Spur, direkt mit der Maus: Ctrl+Klick setzt einen Punkt (Höhe = Lautstärke, Mitte = 100 %, oben = 200 %), Punkte ziehen (Shift = nur Lautstärke, rastet bei 100 % und am Playhead ein), Doppelklick löscht; Rechtsklick-Menü: Punkt hinzufügen/löschen, Kurve leeren; Zurücksetzen-Knopf im Spurkopf „Music“ löscht alle Punkte auf einmal. Beim Export werden alle Musikclips zu einem Musik-Bus gemischt und mit `volume=eval=frame` zeitgenau geregelt (lineare Übergänge zwischen den Punkten); Clip-Ton und Voice bleiben unberührt |
-| Musik an Stimme angleichen | Knopf im Spurkopf „Music“ (pinke Welle + gelbe Linie), im Eigenschaftsbereich eines Musikclips („Level to voice“) und im Rechtsklick-Menü der Music-Spur. Voraussetzung: Voice-Spur und Musik. Beide Spuren werden per FFmpeg dekodiert (mono, 8 kHz, Hochpass 100 Hz, inkl. Clip-Lautstärken) und in 0,1-s-Schritten gemessen; Kurzzeit-Lautheit = Median über 1 s, Sprechpausen (25 dB unter den lauten Stellen der Stimme) zählen nicht. Die Musik wird so geregelt, dass sie etwa so laut ist wie die Stimme (−30 … +6 dB). Eine Änderung gibt es nur, wenn die Stimme mehr als 3 dB lauter/leiser ist und das länger als 3 s Sprechzeit anhält; dann weicher Übergang über 1,5 s. In Pausen bleibt der Pegel stehen. Ersetzt die vorhandene Kurve (ein Undo-Schritt), Punkte lassen sich danach von Hand nachziehen. Code: `Services/AutoLevel.cs` |
-| Kamera-Spur (Bild im Bild) | Schalter „Camera“ in der Leiste unter dem Aufnahmebereich (neben „Voice track“, wird gemerkt; grau = keine Kamera gefunden). Kamera und Auflösung (Default / 640×480 / 1280×720 / 1920×1080, Fallback auf das Kamera-Standardformat) samt Testbild in den Aufnahme-Optionen. Die Kamera läuft als eigener FFmpeg-Prozess (DirectShow) in eine eigene Datei `rec_…camera.mkv` – fällt sie aus, läuft die Bildschirmaufnahme weiter. Der Versatz zwischen Kamera und Bildschirm wird wie beim Klick-Timing über `-progress` gemessen; Feinkorrektur „Lip sync → Delay“ (±2 s) pro Aufnahme. Im Editor erscheint direkt unter der Videospur die Spur „Camera“: jeder Teil ist mit seinem Videoclip verknüpft (Schneiden, Teilen, Umsortieren, Löschen wirkt mit), lässt sich trimmen, teilen (S), ausblenden (H) und löschen. Position und Größe in der Vorschau ziehen (Seitenverhältnis fest, Einrasten an Rändern/Mitte) oder in den Eigenschaften setzen; Ecken-Schnellknöpfe, Form Rechteck/abgerundet/Kreis, Zoom 1–3×, Spiegeln, Rahmen, Ein-/Ausblenden (nur dort, wo das Overlay wirklich erscheint/verschwindet). „Apply to all camera parts“ überträgt Platzierung und Look; die zuletzt bearbeitete Einstellung gilt für die nächste Aufnahme. Mute-Knopf im Spurkopf = Overlay komplett aus. Export: Kamera-Input mit `-ss`, `crop`/`scale`/`hflip`, Form per `alphamerge` mit Masken-PNG, Rahmen-PNG, Alpha-Fades, `overlay … enable=` – unter Figuren, Klicks und Texten |
-| Voice-Spur | Optional: Schalter „Voice track“ in der Leiste unter dem gewählten Aufnahmebereich (vor „Record“, wird gemerkt). Das Mikrofon bleibt als eigene Tonspur in der Aufnahmedatei (immer synchron), erscheint im Editor aber auf einer eigenen Spur. Jeder Voice-Teil ist mit seinem Videoclip verknüpft: Kürzen, Teilen, Umsortieren und Löschen des Videos schneidet die Stimme an derselben Stelle. Zusätzlich lässt sich die Stimme allein trimmen, teilen, in Teilen löschen, in Lautstärke und Blenden ändern; an Video-Übergängen wird sie mit überblendet. Bestehende Aufnahmen: „Move mic to voice track“ im Videoclip |
-| Voice-Klangverbesserung | Fader-Knopf im Spurkopf „Voice“ (oder „Voice enhancement…“ in den Eigenschaften eines Voice-Clips) öffnet ein nicht-modales Fenster, das vor dem Editor bleibt (optional „Keep on top“). Einstellungen gelten pro Voice-Clip für den ganzen Clip; „Apply to all“ kopiert sie. Kette wie im Rundfunk: High-Pass (Rumpeln) → De-Hum 50/60 Hz (4 Kerbfilter) → Rauschunterdrückung (`afftdn`, adaptiv) → De-Click (`adeclick`) → Noise-Gate (`agate`) → De-Plosive (`mcompand`, nur das Band unter 150 Hz) → De-Esser (`deesser`) → EQ (Wärme 150 Hz, Mulm 300 Hz, Präsenz 3,5 kHz, Luft 10 kHz) → Kompressor (`acompressor`) → Leveler (`speechnorm`) → Gain → Limiter (`alimiter`, latenzkompensiert). Presets: Natural, Podcast, Broadcast, Noisy room, Soft & warm, Clean only. „Auto setup“ misst Grundrauschen und Sprachpegel des Clips (RMS-Perzentile) und stellt Rauschunterdrückung/Gate darauf ein, „Normalize“ misst die Lautheit (EBU R128, `ebur128`) und setzt den Gain auf −14/−16/−19/−23 LUFS. Bypass (B) für A/B-Vergleich, Doppelklick auf einen Regler = Standardwert. **Live:** Solange das Fenster offen ist, wird die Vorschau ohne Stimme gerendert und die Voice-Spur parallel von FFmpeg mit exakt der Export-Kette als PCM erzeugt und über winmm/waveOut abgespielt; jede Änderung startet den Stimm-Stream an der aktuellen Position neu (≈0,2 s), die Synchronität zum Bild wird laufend nachgeführt. Export und Vorschau nutzen dieselbe Kette (`RenderService.AppendVoiceChain`), mit 1 s Vorlauf, damit Rauschfilter/Gate/Kompressor am Clipanfang schon eingeschwungen sind |
-| Lücken & Schwarzclips | Videoclip auf der Videospur nach rechts ziehen (ohne den nächsten Clip zu überholen, oder mit gedrückter Shift-Taste beliebig weit) zieht eine schraffierte Lücke auf; beim Loslassen wird dort automatisch ein „Black“-Clip eingefügt. Er verhält sich wie jeder andere Clip (verschieben, trimmen, teilen, löschen, Übergänge – z. B. Fade aus Schwarz); Länge im Eigenschaftsbereich oder am rechten Rand. Rechtsklick auf einen Clip: „Insert Black Clip Before/After“, auf leere Videospur: „Add Black Clip at End“. Ein Schwarzclip hat keinen Ton – die Voice-Spur ist dort still. Export: `-f lavfi color=c=black`, gleiche Normalisierung wie Aufnahmen |
-| Voice verschieben | Voice-Clips lassen sich jetzt seitlich ziehen, z. B. auf einen Schwarzclip. Der Clip unter der neuen Position (größte Überlappung) wird zum Anker: die Stimme wandert mit ihm und wird an seinem Ende abgeschnitten (abgeschnittener Teil blass angezeigt); ragt sie über einen Schwarzclip hinaus, wird der Schwarzclip automatisch verlängert. In der Nähe der Originalposition rastet sie wieder synchron ein; alternativ „Back in sync“ im Eigenschaftsbereich. Alt = ohne Einrasten |
-| Musikspur | MP3 (auch WAV/M4A/…) importieren oder per Drag & Drop; Lautstärke 0–200 %, Offset, Fade-in/out, Wellenform-Anzeige |
-| Vorschau | Bearbeitungsmodus: exaktes Einzelbild am Playhead + live gerenderte Textboxen. **Play** rendert einmalig eine schnelle 720p-Vorschau des echten Ergebnisses (inkl. Übergängen und Musik) und spielt sie ab – nach jeder Änderung neu, sonst sofort |
-| Standbild (PNG) | Kamera-Knopf neben den Abspieltasten (Taste P): speichert das fertige Bild an der Abspielposition als PNG in Originalgröße des Videos – mit Figuren, Klick-Effekten und Texten. Ctrl+Shift+C kopiert es in die Zwischenablage. Das Videobild kommt in voller Auflösung aus der Quelle, die Annotationen zeichnen dieselben Renderer wie der Export; mitten in einem Übergang berechnet FFmpeg genau dieses Mischbild |
-| Export | MP4 (H.264 + AAC), Qualität und Auflösung wählbar, Fortschritt mit Restzeit. Ausgabeordner sichtbar und wählbar (Standard: Windows-Ordner „Videos“), wird gemerkt |
-| Startbildschirm | Neben „New Recording“, „Import Video“ und „Open Project“ die bis zu drei zuletzt verwendeten Projekte als Schaltflächen (Name, Ordner, Datum); Rechtsklick: im Explorer zeigen / aus Liste entfernen. Nicht mehr vorhandene Dateien werden ausgeblendet |
-| Arbeitsordner | In den Recording Options wählbar (Standard `%LocalAppData%\AF.ScreenRecorder`): dort liegen Aufnahmen, Vorschau-Dateien und Caches (`Recordings`, `Temp`, `Cache`), mit Anzeige des freien Speichers. Bestehende Aufnahmen bleiben, wo sie sind |
-| Info-Dialog | Info-Symbol in der Toolbar (F1): 600 × 500 (DIP, skaliert mit Windows-DPI), links die Grafik (3×-Auflösung, scharf bis 300 %), rechts Titel/Version und ein langsam nach oben laufender Text mit Highlights, Freeware-/Open-Source-Hinweis und Dank an das FFmpeg-Team; Endlosschleife, pausiert beim Überfahren mit der Maus |
-| Auto-Zoom (Zoom-Spur) | Eigene Spur „Zoom“ unter der Kamera-Spur. Doppelklick oder Z = Zoom am Playhead, Knopf „Auto“ im Spurkopf erzeugt aus den aufgenommenen Klicks automatisch Zooms (Klicks in kurzem Abstand werden zu einem Zoom zusammengefasst, Faktor in den Projekteinstellungen, Standard 1,8×). Manuell angelegte oder bearbeitete Zooms werden von „Auto“ nie ersetzt. Ist ein Zoom ausgewählt, zeigt die Vorschau das ganze Bild mit einem Rahmen: Rahmen ziehen = Bereich, Ecken ziehen = Faktor. Weiches Hinein-/Herausgleiten (Smoothstep, „Glide“). Klick-Effekte, Cursor und Zensur-Bereiche zoomen korrekt mit; Texte, Figuren, Tastenanzeige und Kamera bleiben fest. Export: `scale=…:eval=frame` + `crop` mit zeitabhängigen Ausdrücken pro Clip (vor den Übergängen) |
-| Zensieren | Figuren „Blur“ (Alt+8) und „Pixelate“ (Alt+9): Bereich aufziehen, alles darin ist in Vorschau, Standbild und Export unkenntlich; Stärke 1–10. Export: `split` → `crop` → `boxblur` bzw. `scale` (area/neighbor) → `overlay enable=` |
-| Tastenkürzel-Anzeige | Option „Record keyboard shortcuts“: ein systemweiter Tastatur-Hook merkt sich nur Kombinationen mit Ctrl/Alt/Win (optional zusätzlich Enter, Esc, Tab, Del, F-Tasten) – normales Tippen und Passwörter werden nie aufgezeichnet. Im Video erscheinen Tastenkappen (Position, Größe, Anzeigedauer einstellbar; Wiederholungen als „×3“) |
-| Kapitel | Taste C, Doppelklick auf das Lineal oder Ctrl+Shift+F8 / Knopf in der Aufnahmeleiste während der Aufnahme. Marker auf dem Lineal verschieben, Doppelklick = umbenennen. Export schreibt die Kapitel in die MP4 (`-map_chapters`) und legt `<Video>.chapters.txt` mit der YouTube-Liste daneben; Prüfung der YouTube-Regeln (0:00, ≥ 3 Kapitel, ≥ 10 s). „Copy chapter list“ in den Projekteinstellungen |
-| Cursor | Option „Record cursor separately“ (Standard): der Mauszeiger wird nicht ins Video gebrannt, sondern mit Position (≈ 66 Hz) und Form (Alpha über Schwarz/Weiß-Rendering) gespeichert. Im Editor: vergrößern, glätten (Klicks bleiben exakt), bei Ruhe ausblenden; zoomt mit der Zoom-Spur. Export: Cursor-PNGs + `sendcmd`-Datei für `overlay` |
-| Brand Kit | Toolbar-Knopf: Farben, Schrift, Logo, Name/Rolle, Website, Intro-/Outro-Titel (als `.afbrand` teilbar). Ein Klick: Intro (Farbclip + Titel + Logo, alles andere rückt nach hinten), Outro, Bauchbinde (Lower Third) am Playhead, Logo-Wasserzeichen über das ganze Video, Schrift/Farbe auf alle Texte. Neue Figur „Image / Logo“ (Alt+0), Schriftart und Fett für Textboxen, Farbclips statt nur Schwarz |
-| Kamera-Hintergrund (KI) | In den Eigenschaften eines Kamera-Teils: „Analyse background (AI)“ trennt Person und Hintergrund mit Robust Video Matting (ONNX Runtime, CPU, lokal – kein Upload; Modell ≈ 15 MB wird einmal von GitHub geladen, GPL-3.0). Ergebnis: verlustfreie Graustufen-Maske `…camera.mask.mkv` (15 fps). Hintergrund: Original, Blur (Stärke), Color, Remove (nur die Person über dem Bildschirm) |
-| Absturzsicherheit | Autosave alle 45 s (bei Änderungen) nach `%LocalAppData%\AF.ScreenRecorder\Autosave`, wird beim normalen Beenden/Speichern gelöscht; nach einem Absturz Angebot zur Wiederherstellung. Aufnahme-Journal: während der Aufnahme sind die laufenden Dateien protokolliert; nach Absturz/Stromausfall werden die (MKV-)Aufnahmen per Stream-Copy repariert und auf Wunsch in die Timeline übernommen |
-| Sonstiges | Undo/Redo (alles), Projekte speichern/laden (`.afdvr`, JSON; Doppelklick im Explorer öffnet das Projekt), Snapping auf Playhead/Clipkanten (Alt = aus), Zoom (Ctrl+Mausrad) |
+| Area selection | Overlay per monitor (Per-Monitor DPI v2): drag a rectangle, click a window (snaps to the window frame), click the desktop = whole monitor; handles for fine adjustment, size shown in real pixels. **16:9 button** (key A) adjusts the frame to exactly 16:9 (width and centre are kept, size in 32×18 steps). **Multi-part recordings:** at the next "Record" in the same session, the area of the last recording is preselected pixel-exactly ("Last area") – Enter starts immediately at the same place |
+| Recording | FFmpeg `gdigrab` → H.264 (ultrafast, CRF 16) in MKV; countdown, pause/resume (every pause = its own clip), global hotkeys Ctrl+Shift+F9/F10; frame and control bar are invisible to the recording via `WDA_EXCLUDEFROMCAPTURE` |
+| Sound while recording | **System audio** (WASAPI loopback, "what you hear") and **microphone** (WASAPI, selectable device) – own COM interop, no third-party library. Both are fed live through named pipes into the same FFmpeg process as the picture and end up in sync as two separate audio tracks in the MKV. Silence in the system audio is filled with zeros so the track never drifts. Level meters in the recording bar |
+| Mouse click effects | While recording, a system-wide mouse hook logs every click (time + position, double-click detection with the Windows double-click time; clicks on the recording bar are ignored). The video shows an animated ring: **left click** blue, **double click** orange with two rings, **right click** pink with a dashed ring. Colours, size and on/off in the project settings; the effects follow every cut, are visible in the preview and marked as coloured dots on the timeline |
+| Video track | Clips in sequence; drag edges = trim, drag a clip sideways = reorder, split at playhead, filmstrip thumbnails |
+| Transitions | 19 effects (crossfade, fade black/white, wipes, slides, circle, radial, pixelize, zoom …) via the round marker between two clips; duration per transition |
+| Text track | Text boxes as clips (duration = length on the track), width/height/position, background and text colour (with opacity; **eyedropper**: pick a colour from any point on the screen – frozen screen with magnifier), 9 alignments, padding, corner radius, fade in/out. **Font size automatically** as large as possible without breaking words. Move/resize boxes directly in the preview (snapping to edges/centre) |
+| Sound in the editor | The sound belongs to the video clip: it follows every trim, split and reorder and is crossfaded together with the picture at transitions via `acrossfade`. Volume for system audio and microphone separately per clip (0–200 %, "Apply to all clips"), waveform in the clip. Imported videos keep their original sound |
+| Shapes track | Rectangle, ellipse, line, arrow, double arrow, spotlight (rectangle/ellipse) for highlighting. Choose a shape (toolbar "Shape", key G, Alt+1…7 or double-click on the track) and drag it in the preview; click = default size, Shift = square/circle or 45° steps. Filled or unfilled, line colour/width, solid/dashed/dotted, corner radius, shadow, fade in/out. Shapes may overlap in time (sub-rows in the track; the shapes track grows with the height of the timeline area, so stacked shapes stay readable); lines/arrows are edited at their end points. The last style used is remembered in the project. Stacking order: video → shapes → click effects → texts |
+| Text template | New text boxes take over the settings of the last created/edited text box (size, position, colours, alignment, padding, corners, fades, duration). The template is stored in the project file |
+| Music automation | Yellow volume curve over the whole music track, edited directly with the mouse: Ctrl+click sets a point (height = volume, middle = 100 %, top = 200 %), drag points (Shift = volume only, snaps at 100 % and to the playhead), double-click deletes; context menu: add/delete point, clear curve; the reset button in the "Music" track header removes all points at once. On export, all music clips are mixed into one music bus and controlled frame-accurately with `volume=eval=frame` (linear transitions between the points); clip sound and voice stay untouched |
+| Level music to voice | Button in the "Music" track header (pink wave + yellow line), in the properties of a music clip ("Level to voice") and in the context menu of the music track. Requires a voice track and music. Both tracks are decoded by FFmpeg (mono, 8 kHz, high-pass 100 Hz, including clip volumes) and measured in 0.1 s steps; short-term loudness = median over 1 s, speech pauses (25 dB below the loud parts of the voice) do not count. The music is set to roughly the loudness of the voice (−30 … +6 dB). It only changes when the voice gets more than 3 dB louder/quieter for longer than 3 s of speaking time, and then with a smooth 1.5 s ramp. During pauses the level is held. Replaces the existing curve (one undo step); points can be adjusted by hand afterwards. Code: `Services/AutoLevel.cs` |
+| Camera track (picture in picture) | "Camera" switch in the bar below the recording area (next to "Voice track", remembered; grey = no camera found). Camera and resolution (Default / 640×480 / 1280×720 / 1920×1080, falling back to the camera's default format) plus a test picture in the recording options. The camera runs as its own FFmpeg process (DirectShow) into its own file `rec_…camera.mkv` – if it fails, the screen recording continues. The offset between camera and screen is measured via `-progress`, as for the click timing; fine correction "Lip sync → Delay" (±2 s) per recording. In the editor, the "Camera" track appears directly below the video track: every part is linked to its video clip (trimming, splitting, reordering and deleting apply to it too) and can be trimmed, split (S), hidden (H) and deleted. Drag position and size in the preview (fixed aspect ratio, snapping to edges/centre) or set them in the properties; corner quick buttons, shape rectangle/rounded/circle, zoom 1–3×, mirror, border, fade in/out (only where the overlay actually appears/disappears). "Apply to all camera parts" copies placement and look; the last edited setting is used for the next recording. Mute button in the track header = overlay completely off. Export: camera input with `-ss`, `crop`/`scale`/`hflip`, shape via `alphamerge` with a mask PNG, border PNG, alpha fades, `overlay … enable=` – below shapes, clicks and texts |
+| Voice track | Optional: "Voice track" switch in the bar below the selected recording area (before "Record", remembered). The microphone stays a separate audio track in the recording file (always in sync) but appears on its own track in the editor. Every voice part is linked to its video clip: trimming, splitting, reordering and deleting the video cuts the voice at the same place. In addition, the voice alone can be trimmed, split, partly deleted, and changed in volume and fades; at video transitions it is crossfaded too. Existing recordings: "Move mic to voice track" in the video clip |
+| Voice enhancement | The fader button in the "Voice" track header (or "Voice enhancement…" in the properties of a voice clip) opens a non-modal window that stays in front of the editor (optionally "Keep on top"). Settings apply per voice clip to the whole clip; "Apply to all" copies them. Broadcast-style chain: high-pass (rumble) → de-hum 50/60 Hz (4 notch filters) → noise reduction (`afftdn`, adaptive) → de-click (`adeclick`) → noise gate (`agate`) → de-plosive (`mcompand`, only the band below 150 Hz) → de-esser (`deesser`) → EQ (warmth 150 Hz, mud 300 Hz, presence 3.5 kHz, air 10 kHz) → compressor (`acompressor`) → leveler (`speechnorm`) → gain → limiter (`alimiter`, latency-compensated). Presets: Natural, Podcast, Broadcast, Noisy room, Soft & warm, Clean only. "Auto setup" measures the noise floor and speech level of the clip (RMS percentiles) and sets noise reduction/gate accordingly; "Normalize" measures the loudness (EBU R128, `ebur128`) and sets the gain to −14/−16/−19/−23 LUFS. Bypass (B) for A/B comparison, double-click on a control = default value. **Live:** while the window is open, the preview is rendered without the voice, and FFmpeg produces the voice track in parallel with exactly the export chain as PCM, played via winmm/waveOut; every change restarts the voice stream at the current position (≈0.2 s), and sync with the picture is continuously corrected. Export and preview use the same chain (`RenderService.AppendVoiceChain`), with 1 s pre-roll so that noise filter/gate/compressor have already settled at the start of the clip |
+| Gaps & black clips | Dragging a video clip to the right on the video track (without overtaking the next clip, or as far as you like with Shift held) opens a hatched gap; on release, a "Black" clip is inserted there automatically. It behaves like any other clip (move, trim, split, delete, transitions – e.g. fade from black); length in the properties or at the right edge. Right-click on a clip: "Insert Black Clip Before/After", on an empty video track: "Add Black Clip at End". A black clip has no sound – the voice track is silent there. Export: `-f lavfi color=c=black`, same normalization as recordings |
+| Moving the voice | Voice clips can now be dragged sideways, e.g. onto a black clip. The clip under the new position (largest overlap) becomes the anchor: the voice moves with it and is cut at its end (the cut-off part is shown faded); if it extends beyond a black clip, the black clip is lengthened automatically. Near its original position it snaps back into sync; alternatively "Back in sync" in the properties. Alt = without snapping |
+| Music track | Import MP3 (also WAV/M4A/…) or drag & drop; volume 0–200 %, offset, fade in/out, waveform display |
+| Preview | Edit mode: exact single frame at the playhead + live-rendered text boxes. **Play** renders a fast 720p preview of the real result once (including transitions and music) and plays it – again after every change, otherwise immediately |
+| Still image (PNG) | Camera button next to the playback buttons (key P): saves the finished picture at the playback position as a PNG at the video's original size – with shapes, click effects and texts. Ctrl+Shift+C copies it to the clipboard. The video picture comes from the source in full resolution, and the annotations are drawn by the same renderers as the export; in the middle of a transition, FFmpeg computes exactly that blended frame |
+| Export | MP4 (H.264 + AAC), selectable quality and resolution, progress with remaining time. Output folder visible and selectable (default: the Windows "Videos" folder), remembered |
+| Start screen | Next to "New Recording", "Import Video" and "Open Project", the up to three most recently used projects as buttons (name, folder, date); right-click: show in Explorer / remove from list. Files that no longer exist are hidden |
+| Working folder | Selectable in the recording options (default `%LocalAppData%\AF.ScreenRecorder`): recordings, preview files and caches are stored there (`Recordings`, `Temp`, `Cache`), with free space shown. Existing recordings stay where they are |
+| About dialog | Info icon in the toolbar (F1): 600 × 500 (DIP, scales with Windows DPI), the graphic on the left (3× resolution, sharp up to 300 %), on the right title/version and slowly upward-scrolling text with highlights, freeware/open-source note and thanks to the FFmpeg team; endless loop, pauses while the mouse is over it |
+| Auto zoom (zoom track) | Own "Zoom" track below the camera track. Double-click or Z = zoom at the playhead; the "Auto" button in the track header creates zooms automatically from the recorded clicks (clicks close together are combined into one zoom; factor in the project settings, default 1.8×). Zooms created or edited by hand are never replaced by "Auto". When a zoom is selected, the preview shows the whole picture with a frame: drag the frame = area, drag the corners = factor. Smooth gliding in and out (smoothstep, "Glide"). Click effects, cursor and censor areas zoom along correctly; texts, shapes, key display and camera stay fixed. Export: `scale=…:eval=frame` + `crop` with time-dependent expressions per clip (before the transitions) |
+| Censoring | Shapes "Blur" (Alt+8) and "Pixelate" (Alt+9): drag an area, and everything inside it is unreadable in the preview, still image and export; strength 1–10. Export: `split` → `crop` → `boxblur` or `scale` (area/neighbor) → `overlay enable=` |
+| Keyboard shortcut display | Option "Record keyboard shortcuts": a system-wide keyboard hook only records combinations with Ctrl/Alt/Win (optionally also Enter, Esc, Tab, Del, F keys) – normal typing and passwords are never recorded. The video shows key caps (position, size and display time adjustable; repetitions as "×3") |
+| Chapters | Key C, double-click on the ruler, or Ctrl+Shift+F8 / button in the recording bar while recording. Move markers on the ruler, double-click = rename. The export writes the chapters into the MP4 (`-map_chapters`) and puts `<Video>.chapters.txt` with the YouTube list next to it; checks the YouTube rules (0:00, ≥ 3 chapters, ≥ 10 s). "Copy chapter list" in the project settings |
+| Cursor | Option "Record cursor separately" (default): the mouse pointer is not burnt into the video but stored with position (≈ 66 Hz) and shape (alpha from black/white rendering). In the editor: enlarge, smooth (clicks stay exact), hide when idle; zooms with the zoom track. Export: cursor PNGs + `sendcmd` file for `overlay` |
+| Brand kit | Toolbar button: colours, font, logo, name/role, website, intro/outro titles (shareable as `.afbrand`). One click: intro (colour clip + title + logo, everything else moves back), outro, lower third at the playhead, logo watermark over the whole video, font/colour for all texts. New shape "Image / Logo" (Alt+0), font family and bold for text boxes, colour clips instead of black only |
+| Camera background (AI) | In the properties of a camera part: "Analyse background (AI)" separates person and background with Robust Video Matting (ONNX Runtime, CPU, local – no upload; the model, ≈ 15 MB, is downloaded once from GitHub, GPL-3.0). Result: lossless grayscale mask `…camera.mask.mkv` (15 fps). Background: Original, Blur (strength), Color, Remove (only the person over the screen) |
+| Crash safety | Autosave every 45 s (when something changed) to `%LocalAppData%\AF.ScreenRecorder\Autosave`, deleted on normal exit/save; after a crash, the app offers to restore it. Recording journal: while recording, the files being written are logged; after a crash/power failure, the (MKV) recordings are repaired via stream copy and, if wanted, added to the timeline |
+| Miscellaneous | Undo/redo (everything), save/load projects (`.afdvr`, JSON; double-click in Explorer opens the project), snapping to playhead/clip edges (Alt = off), zoom (Ctrl+mouse wheel) |
 
 ## Setup (Inno Setup 7)
 
-Jeder **Release-Build** in Visual Studio (oder `dotnet build -c Release`) erzeugt nach dem Build automatisch
-`installer\Output\AF.ScreenRecorder-Setup-<Version>.exe` (Target `CreateSetup` in der `.csproj`, läuft nach dem PostBuild-Event).
+Every **Release build** in Visual Studio (or `dotnet build -c Release`) automatically creates
+`installer\Output\AF.ScreenRecorder-Setup-<Version>.exe` after the build (target `CreateSetup` in the `.csproj`, runs after the post-build event).
 
-* **Voraussetzung:** [Inno Setup 7](https://jrsoftware.org/isdl.php) und die **Umgebungsvariable `INNOSETUP_ISCC`**.
-  Der Pfad zu `ISCC.exe` wird ausschließlich aus dieser Variablen gelesen. Erlaubt sind der volle Pfad zur `ISCC.exe`
-  oder der Inno-Setup-Ordner, Anführungszeichen werden ignoriert. Einmalig setzen und Visual Studio danach neu starten:
+* **Requirement:** [Inno Setup 7](https://jrsoftware.org/isdl.php) and the **environment variable `INNOSETUP_ISCC`**.
+  The path to `ISCC.exe` is read only from this variable. Either the full path to `ISCC.exe` or the Inno Setup
+  folder is allowed; quotation marks are ignored. Set it once and restart Visual Studio afterwards:
   ```
   setx INNOSETUP_ISCC "C:\Program Files (x86)\Inno Setup 7\ISCC.exe"
   ```
-  Ist die Variable nicht gesetzt oder zeigt sie auf keine vorhandene Datei, gibt der Build eine Warnung aus und erstellt kein Setup.
-* **ffmpeg.exe** wird ins Setup gepackt. Liegt sie nicht in `src\AF.ScreenRecorder\ffmpeg\`, lädt
-  `tools\Get-FFmpeg.ps1` automatisch den statischen „release essentials“-Build von gyan.dev herunter (inkl. Lizenztext).
-* Der Release-Build ist **self-contained (win-x64)** – auf dem Zielrechner muss kein .NET installiert sein.
-* Das Setup ist ein echter 64-Bit-Installer (`SetupArchitecture=x64`), Wizard in Hell/Dunkel nach Windows-Einstellung,
-  Deutsch/Englisch, optional Desktop-Symbol und Dateizuordnung für `.afdvr`; Installation für alle Benutzer oder nur für mich.
-* Setup ohne Neubau überspringen: `-p:BuildSetup=false`.
-* Version: `<Version>` in `AF.ScreenRecorder.csproj` – sie landet in EXE, Setup-Dateiname und Systemsteuerung.
+  If the variable is not set or does not point to an existing file, the build prints a warning and does not create a setup.
+* **ffmpeg.exe** is packed into the setup. If it is not in `src\AF.ScreenRecorder\ffmpeg\`,
+  `tools\Get-FFmpeg.ps1` automatically downloads the static "release essentials" build from gyan.dev (including the license text).
+* The Release build is **self-contained (win-x64)** – .NET does not need to be installed on the target computer.
+* The setup is a true 64-bit installer (`SetupArchitecture=x64`), wizard in light/dark according to the Windows setting,
+  German/English, optional desktop icon and file association for `.afdvr`; installation for all users or just for me.
+* Skip the setup without rebuilding: `-p:BuildSetup=false`.
+* Version: `<Version>` in `AF.ScreenRecorder.csproj` – it ends up in the EXE, the setup file name and the Control Panel.
 
-**Lizenzhinweis:** Die gyan.dev-Builds von FFmpeg stehen unter der GPL. `FFmpeg-LICENSE.txt` wird mitinstalliert;
-prüfe vor einer kommerziellen Weitergabe die Lizenzbedingungen (ggf. LGPL-Build verwenden).
+**License note:** The gyan.dev builds of FFmpeg are licensed under the GPL. `FFmpeg-LICENSE.txt` is installed as well;
+check the license terms before any commercial distribution (use an LGPL build if necessary).
 
-## Branding / Assets
+## Branding / assets
 
-* `src/AF.ScreenRecorder/Assets/AppIcon.ico` – Programm-, Fenster- und Setup-Icon (16–256 px, kleine Größen mit eigener, kräftigerer Zeichnung)
-* `src/AF.ScreenRecorder/Assets/AppLogo.png` – Logo in der Toolbar
-* `src/AF.ScreenRecorder/Assets/AboutSide.png` – Grafik des Info-Dialogs (600 × 1500 px, angezeigt in 200 × 500)
-* `installer/Images/` – Assistentenbilder für 100/150/200 % DPI
-* Neu erzeugen: `python tools/make_assets.py` (Pillow)
-* Produktnamen zentral in `AppInfo.cs`
+* `src/AF.ScreenRecorder/Assets/AppIcon.ico` – program, window and setup icon (16–256 px, small sizes with their own, bolder drawing)
+* `src/AF.ScreenRecorder/Assets/AppLogo.png` – logo in the toolbar
+* `src/AF.ScreenRecorder/Assets/AboutSide.png` – graphic of the About dialog (600 × 1500 px, shown at 200 × 500)
+* `installer/Images/` – wizard images for 100/150/200 % DPI
+* Regenerate: `python tools/make_assets.py` (Pillow)
+* Product names centrally in `AppInfo.cs`
 
-## Tastenkürzel
+## Keyboard shortcuts
 
-Space Play/Pause · S Split · H Kamera-Teil aus-/einblenden · Del Löschen · T Textbox · G Figur · Alt+1…7 Figur direkt · Alt+8 Blur · Alt+9 Pixelate · Alt+0 Bild/Logo · Z Zoom · C Kapitel · M Musik · P Standbild speichern · F1 Info · Ctrl+Shift+C Standbild kopieren · ←/→ Frame (Shift = 1 s) · Home/End ·
-Ctrl+Z/Y Undo/Redo · Ctrl+D Duplizieren · Ctrl+S/O/N Projekt · Ctrl+R Aufnahme · Ctrl+E Export · Ctrl+0 Timeline einpassen
-Während der Aufnahme: Ctrl+Shift+F9 Pause · Ctrl+Shift+F10 Stopp · Ctrl+Shift+F8 Kapitelmarker
+Space play/pause · S split · H hide/show camera part · Del delete · T text box · G shape · Alt+1…7 shape directly · Alt+8 blur · Alt+9 pixelate · Alt+0 image/logo · Z zoom · C chapter · M music · P save still image · F1 About · Ctrl+Shift+C copy still image · ←/→ frame (Shift = 1 s) · Home/End ·
+Ctrl+Z/Y undo/redo · Ctrl+D duplicate · Ctrl+S/O/N project · Ctrl+R record · Ctrl+E export · Ctrl+0 fit timeline
+While recording: Ctrl+Shift+F9 pause · Ctrl+Shift+F10 stop · Ctrl+Shift+F8 chapter marker
 
-## Architektur
+## Architecture
 
 ```
 src/AF.ScreenRecorder
-├─ AppInfo.cs       Produktnamen, Dateiendung
-├─ Assets/          Icon, Logo
-├─ Models/          Project, VideoClip, TextClip, AudioClip, CameraClip/CameraMath, VoiceEnhancement, Transitions, TimelineMath (einzige Wahrheit für Clip-Positionen)
-├─ Services/        Ffmpeg (Suche/Ausführung), ScreenRecorder, Audio/ (WASAPI-Capture, Geräteliste, Pipe-Feeder), RenderService (Filtergraph), TextBoxRenderer,
-│                   CameraCapture (Kameraliste, Kamera-Aufnahme), CameraOverlayRenderer (Bild im Bild),
-│                   VoiceAnalysis (Rauschen/Lautheit), LiveVoicePlayer (Live-Vorhören der Voice-Kette),
-│                   MediaServices (Probe, Thumbnails, Wellenform, Frame-Grabber), UndoManager, AppSettings
-├─ Controls/        TimelineControl (selbst gezeichnet), PreviewCanvas, SuperToolTip, NumericBox, ColorPicker, AlignmentPicker
-├─ Views/           RegionOverlayWindow (Auswahl), RecordingFrameWindow, RecordingToolbar, ExportWindow
-├─ Native/          Win32-Interop (Monitore, Fenster, Display-Affinity, Hotkeys)
-└─ Themes/          Dark Theme, SuperToolTip-Stil
+├─ AppInfo.cs       Product names, file extension
+├─ Assets/          Icon, logo
+├─ Models/          Project, VideoClip, TextClip, AudioClip, CameraClip/CameraMath, VoiceEnhancement, Transitions, TimelineMath (single source of truth for clip positions)
+├─ Services/        Ffmpeg (locating/running), ScreenRecorder, Audio/ (WASAPI capture, device list, pipe feeder), RenderService (filter graph), TextBoxRenderer,
+│                   CameraCapture (camera list, camera recording), CameraOverlayRenderer (picture in picture),
+│                   VoiceAnalysis (noise/loudness), LiveVoicePlayer (live monitoring of the voice chain),
+│                   MediaServices (probe, thumbnails, waveform, frame grabber), UndoManager, AppSettings
+├─ Controls/        TimelineControl (custom-drawn), PreviewCanvas, SuperToolTip, NumericBox, ColorPicker, AlignmentPicker
+├─ Views/           RegionOverlayWindow (selection), RecordingFrameWindow, RecordingToolbar, ExportWindow
+├─ Native/          Win32 interop (monitors, windows, display affinity, hotkeys)
+└─ Themes/          Dark theme, SuperToolTip style
 ```
 
-**WYSIWYG für Texte:** Dieselbe Methode (`TextBoxRenderer.Draw`) zeichnet die Box in der Vorschau und beim Export
-(als PNG, das FFmpeg mit Alpha-Fades überlagert). Daher sehen Schriftgröße und Umbruch exakt gleich aus.
+**WYSIWYG for texts:** The same method (`TextBoxRenderer.Draw`) draws the box in the preview and on export
+(as a PNG that FFmpeg overlays with alpha fades). Font size and line breaks therefore look exactly the same.
 
-**Figuren:** `ShapeRenderer` zeichnet Vorschau und Export identisch; beim Export wird jede Figur in Exportauflösung als knapp zugeschnittenes PNG gerendert (Spotlights bildfüllend) und mit Alpha-Fades per `overlay … enable=` eingeblendet.
+**Shapes:** `ShapeRenderer` draws preview and export identically; on export, every shape is rendered at export resolution as a tightly cropped PNG (spotlights full-frame) and shown with alpha fades via `overlay … enable=`.
 
-**Klick-Effekte:** `ClickEffectRenderer` zeichnet die Animation; für den Export wird sie pro Klickart einmal als kurze PNG-Sequenz gerendert und je Klick per `-itsoffset` + `overlay … eof_action=pass` an Klickzeit und -position eingeblendet (max. 400 Effekte pro Export). Die Klicks liegen als `*.clicks.json` neben jeder Aufnahme.
+**Click effects:** `ClickEffectRenderer` draws the animation; for the export it is rendered once per click type as a short PNG sequence and placed at each click's time and position via `-itsoffset` + `overlay … eof_action=pass` (max. 400 effects per export). The clicks are stored as `*.clicks.json` next to each recording.
 
-**Render-Pipeline:** Jeder Clip ist ein eigener FFmpeg-Input (schnelles Seeking), wird auf Ausgabegröße/-FPS normalisiert
-und exakt auf seine Länge getrimmt; Clips werden mit `xfade` (Übergang) bzw. `concat` (harter Schnitt) verkettet,
-Texte per `overlay … enable='between(t,a,b)'`. Der Clip-Ton wird pro Clip getrimmt, gemischt (System + Mikrofon) und mit `acrossfade`/`concat` genauso verkettet wie das Bild; Musik kommt per `adelay` + `amix` dazu. Der Graph wird als Skriptdatei übergeben
-(`-/filter_complex` ab FFmpeg 7, sonst `-filter_complex_script`).
+**Render pipeline:** Every clip is its own FFmpeg input (fast seeking), is normalized to the output size/FPS
+and trimmed exactly to its length; clips are joined with `xfade` (transition) or `concat` (hard cut),
+texts via `overlay … enable='between(t,a,b)'`. The clip sound is trimmed per clip, mixed (system + microphone) and joined with `acrossfade`/`concat` exactly like the picture; music is added via `adelay` + `amix`. The graph is passed as a script file
+(`-/filter_complex` from FFmpeg 7 on, otherwise `-filter_complex_script`).
 
-## Hinweise / Grenzen
+## Notes / limitations
 
-* Systemton nimmt immer das Standard-Ausgabegerät von Windows auf.
-* Ohne Headset nimmt das Mikrofon auch den Systemton aus den Lautsprechern mit (Echo).
-* Im Bearbeitungsmodus zeigt die Vorschau Übergänge nicht animiert; sie sind beim Abspielen und im Export zu sehen.
-* Live-Vorhören der Voice-Klangverbesserung: Bild und Stimme laufen auf getrennten Uhren und werden laufend abgeglichen; kleine Versätze (< 0,12 s) sind beim Vorhören möglich, der Export ist sample-genau.
-* Die Kamera zeigt während der Aufnahme kein Live-Bild (nur das „CAM“-Zeichen in der Aufnahmeleiste); das Testbild in den Aufnahme-Optionen prüft Bild und Licht vorher. Die Kamera darf nicht gleichzeitig von einem anderen Programm benutzt werden.
-* Alle Videos werden auf die Größe der ersten Aufnahme gebracht (andere Seitenverhältnisse mit schwarzen Rändern).
+* System audio always records the Windows default output device.
+* Without a headset, the microphone also picks up the system audio from the speakers (echo).
+* In edit mode, the preview does not animate transitions; they are visible during playback and in the export.
+* Live monitoring of the voice enhancement: picture and voice run on separate clocks and are continuously aligned; small offsets (< 0.12 s) are possible while monitoring, the export is sample-accurate.
+* The camera shows no live picture while recording (only the "CAM" indicator in the recording bar); the test picture in the recording options checks picture and lighting beforehand. The camera must not be used by another program at the same time.
+* All videos are brought to the size of the first recording (other aspect ratios with black bars).
