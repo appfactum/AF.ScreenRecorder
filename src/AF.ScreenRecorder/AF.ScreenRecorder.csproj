@@ -22,13 +22,16 @@
 
     <!-- Allows "dotnet build" on non-Windows CI machines -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-  </PropertyGroup>
 
-  <!-- Release = what the setup ships: self-contained x64, so end users need no .NET runtime -->
-  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Every build (Debug and Release) is self-contained x64: the .NET 10 runtime is copied next to the EXE,
+         so the program runs on any Windows 10/11 x64 PC without installing .NET. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Release = what the setup ships -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <DebugType>none</DebugType>
   </PropertyGroup>
 
@@ -47,7 +50,8 @@
 
   <!-- =====================================================================
        Setup: after every RELEASE build, Inno Setup 7 creates
-       installer\Output\AF.ScreenRecorder-Setup-<Version>.exe (includes ffmpeg.exe).
+       installer\Output\AF.ScreenRecorder-Setup-<Version>.exe
+       (includes the .NET runtime, ffmpeg.exe and the Visual C++ runtime).
        Disable with:  dotnet build -c Release -p:BuildSetup=false
        ISCC.exe:      taken from the environment variable INNOSETUP_ISCC (see below)
        ===================================================================== -->
@@ -58,6 +62,9 @@
     <SetupOutputDir>$(SolutionRoot)\installer\Output</SetupOutputDir>
     <FfmpegDir>$(MSBuildProjectDirectory)\ffmpeg</FfmpegDir>
     <FfmpegExe>$(FfmpegDir)\ffmpeg.exe</FfmpegExe>
+    <!-- Microsoft Visual C++ 2015–2022 runtime (x64), needed by ONNX Runtime (AI camera background) -->
+    <RedistDir>$(SolutionRoot)\installer\Redist</RedistDir>
+    <VCRedistExe>$(RedistDir)\vc_redist.x64.exe</VCRedistExe>
 
     <!-- ISCC.exe of Inno Setup 7 always comes from the environment variable INNOSETUP_ISCC.
          It may contain the full path to ISCC.exe or the Inno Setup folder; surrounding quotes are ignored.
@@ -84,6 +91,14 @@
     <Error Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)') and !Exists('$(FfmpegExe)')"
            Text="ffmpeg.exe is required for the setup. Put it into $(FfmpegDir) (e.g. from https://www.gyan.dev/ffmpeg/builds/)." />
 
+    <!-- the Visual C++ runtime is part of the setup as well: fetch it automatically if it isn't there yet -->
+    <Message Condition="'$(InnoSetupCompiler)' != '' and !Exists('$(VCRedistExe)')" Importance="high"
+             Text="AF.SCREENRECORDER: vc_redist.x64.exe not found in $(RedistDir) – downloading it (tools\Get-VCRedist.ps1) …" />
+    <Exec Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)') and !Exists('$(VCRedistExe)')"
+          Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(SolutionRoot)\tools\Get-VCRedist.ps1&quot; -Destination &quot;$(RedistDir)&quot;" />
+    <Error Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)') and !Exists('$(VCRedistExe)')"
+           Text="vc_redist.x64.exe is required for the setup. Put it into $(RedistDir) (download: https://aka.ms/vs/17/release/vc_redist.x64.exe)." />
+
     <PropertyGroup>
       <_AppBinDir>$(TargetDir.TrimEnd('\'))</_AppBinDir>
     </PropertyGroup>
@@ -91,7 +106,7 @@
     <Message Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)')" Importance="high"
              Text="AF.SCREENRECORDER: creating setup with $(InnoSetupCompiler) …" />
     <Exec Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)')"
-          Command="&quot;$(InnoSetupCompiler)&quot; /Qp &quot;/DMyAppVersion=$(Version)&quot; &quot;/DAppBinDir=$(_AppBinDir)&quot; &quot;/DFfmpegExe=$(FfmpegExe)&quot; &quot;/O$(SetupOutputDir)&quot; &quot;$(SetupScript)&quot;" />
+          Command="&quot;$(InnoSetupCompiler)&quot; /Qp &quot;/DMyAppVersion=$(Version)&quot; &quot;/DAppBinDir=$(_AppBinDir)&quot; &quot;/DFfmpegExe=$(FfmpegExe)&quot; &quot;/DVCRedistExe=$(VCRedistExe)&quot; &quot;/O$(SetupOutputDir)&quot; &quot;$(SetupScript)&quot;" />
     <Message Condition="'$(InnoSetupCompiler)' != '' and Exists('$(InnoSetupCompiler)')" Importance="high"
              Text="AF.SCREENRECORDER: setup created → $(SetupOutputDir)\AF.ScreenRecorder-Setup-$(Version).exe" />
   </Target>

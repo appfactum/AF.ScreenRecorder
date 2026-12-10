@@ -4,7 +4,7 @@
         xmlns:c="clr-namespace:AF.ScreenRecorder.Controls"
         xmlns:m="clr-namespace:AF.ScreenRecorder.Models"
         xmlns:local="clr-namespace:AF.ScreenRecorder"
-        Title="AF.SCREENRECORDER · AF.DVR - 1" Icon="Assets/AppIcon.ico" Width="1440" Height="900" MinWidth="1000" MinHeight="680"
+        Title="AF.SCREENRECORDER · AF.DVR" Icon="Assets/AppIcon.ico" Width="1440" Height="900" MinWidth="1000" MinHeight="680"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Bg0Brush}"
         Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource UiFont}" FontSize="13"
         UseLayoutRounding="True">
@@ -1330,7 +1330,7 @@
                     <Image Source="Assets/AppLogo.png" Width="30" Height="30" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="AF.SCREENRECORDER" FontSize="14" FontWeight="Bold"/>
-                        <TextBlock Text="AF.DVR - 1" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource RecordBrush}" Margin="0,-1,0,0"/>
+                        <TextBlock Text="AF.DVR" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource RecordBrush}" Margin="0,-1,0,0"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -1442,7 +1442,7 @@
                 </Button>
                 <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Click="About_Click" Margin="0,0,6,0"
                         c:Super.Caption="About AF.SCREENRECORDER"
-                        c:Super.Description="Shows version information, the highlights of the program and the credits – AF.DVR - 1 is freeware, open source and powered by FFmpeg."
+                        c:Super.Description="Shows version information, the highlights of the program and the credits – AF.DVR is freeware, open source and powered by FFmpeg."
                         c:Super.Tip="Move the mouse over the scrolling text to pause it."
                         c:Super.Shortcut="F1">
                     <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="16"/>

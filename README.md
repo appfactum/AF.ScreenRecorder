@@ -1,4 +1,4 @@
-# AF.SCREENRECORDER (AF.DVR - 1) – Screen Recorder & Video Editor (WPF, .NET 10)
+# AF.SCREENRECORDER (AF.DVR) – Screen Recorder & Video Editor (WPF, .NET 10)
 
 Record an area of the screen, then cut and arrange it in a timeline editor, add transitions, text overlays and
 background music, and export it as MP4. Free and open source. 
@@ -39,6 +39,8 @@ background music, and export it as MP4. Free and open source.
 ## Requirements
 
 * Windows 10 (2004+) / Windows 11, Visual Studio 2026 or the .NET 10 SDK
+* End users need nothing else: every build is **self-contained (win-x64)** with the .NET 10 runtime next to the EXE,
+  and the setup brings FFmpeg and the Microsoft Visual C++ runtime along (see *Setup*).
 * **FFmpeg** (used for recording, preview and export, ≥ 5.0, 7.x recommended):
   * `winget install Gyan.FFmpeg` **or**
   * put `ffmpeg.exe` into `src/AF.ScreenRecorder/ffmpeg/` – it is copied next to the EXE during the build.
@@ -101,7 +103,13 @@ Every **Release build** in Visual Studio (or `dotnet build -c Release`) automati
   If the variable is not set or does not point to an existing file, the build prints a warning and does not create a setup.
 * **ffmpeg.exe** is packed into the setup. If it is not in `src\AF.ScreenRecorder\ffmpeg\`,
   `tools\Get-FFmpeg.ps1` automatically downloads the static "release essentials" build from gyan.dev (including the license text).
-* The Release build is **self-contained (win-x64)** – .NET does not need to be installed on the target computer.
+* **Visual C++ runtime:** the Microsoft Visual C++ 2015–2022 Redistributable (x64), needed by ONNX Runtime for the
+  AI camera background, is packed into the setup. If `installer\Redist\vc_redist.x64.exe` is missing,
+  `tools\Get-VCRedist.ps1` downloads it from Microsoft (only a file with a valid Microsoft signature is accepted).
+  The setup installs it silently, and only if it is missing or older than 14.40; in a "just for me" installation
+  Windows asks for administrator rights for this step.
+* Every build – Debug and Release – is **self-contained (win-x64)**: the .NET 10 runtime is copied next to the EXE,
+  so .NET does not need to be installed on the target computer, even for a build copied over without the setup.
 * The setup is a true 64-bit installer (`SetupArchitecture=x64`), wizard in light/dark according to the Windows setting,
   German/English, optional desktop icon and file association for `.afdvr`; installation for all users or just for me.
 * Skip the setup without rebuilding: `-p:BuildSetup=false`.

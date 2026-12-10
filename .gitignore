@@ -5,3 +5,4 @@ obj/
 src/AF.ScreenRecorder/ffmpeg/*.exe
 src/AF.ScreenRecorder/ffmpeg/FFmpeg-LICENSE.txt
 installer/Output/
+installer/Redist/

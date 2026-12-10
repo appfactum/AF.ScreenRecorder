@@ -131,7 +131,7 @@
                         <TextBlock Style="{StaticResource CreditBody}" Text=".NET 10 · WPF&#x0a;Windows Audio Session API&#x0a;Inno Setup"/>
 
                         <TextBlock x:Name="CopyrightText" Style="{StaticResource CreditBody}" Margin="0,40,0,0" Foreground="{StaticResource TextDimBrush}"/>
-                        <TextBlock Text="Thank you for using AF.DVR - 1!" Style="{StaticResource CreditTitle}" FontSize="17" Margin="0,18,0,24"/>
+                        <TextBlock Text="Thank you for using AF.DVR!" Style="{StaticResource CreditTitle}" FontSize="17" Margin="0,18,0,24"/>
                     </StackPanel>
                 </Canvas>
             </Border>

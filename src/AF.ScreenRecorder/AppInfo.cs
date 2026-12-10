@@ -5,7 +5,7 @@ public static class AppInfo
 {
     /// <summary>Full product name.</summary>
     public const string Name = "AF.SCREENRECORDER";
-    /// <summary>Short product name ("AF.SCREENRECORDER aka AF.DVR - 1").</summary>
+    /// <summary>Short product name ("AF.SCREENRECORDER aka AF.DVR").</summary>
     public const string ShortName = "AF.DVR";
     public const string Title = Name + " · " + ShortName;
     /// <summary>Executable file name.</summary>

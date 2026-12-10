@@ -1,4 +1,4 @@
-"""Generates the AF.SCREENRECORDER / AF.DVR - 1 artwork:
+"""Generates the AF.SCREENRECORDER / AF.DVR artwork:
    * Assets/AppIcon.ico   (16 … 256 px, multi-resolution)
    * Assets/AppLogo.png   (256 px, used in the app toolbar)
    * installer/Images/*.png (Inno Setup wizard images, 100 / 150 / 200 %)
@@ -118,7 +118,7 @@ def wizard_large(scale, master):
         d.text(((W - w) / 2, y), text, font=f, fill=fill)
     centered("AF.SCREEN", H * 0.62, font("ExtraBold", int(19 * scale)), (240, 242, 246))
     centered("RECORDER", H * 0.62 + 21 * scale, font("ExtraBold", int(19 * scale)), (240, 242, 246))
-    centered("AF.DVR - 1", H * 0.62 + 49 * scale, font("Bold", int(13 * scale)), RED_TOP)
+    centered("AF.DVR", H * 0.62 + 49 * scale, font("Bold", int(13 * scale)), RED_TOP)
     centered("Record · Edit · Export", H * 0.62 + 72 * scale, font("Medium", int(9.5 * scale)), (152, 160, 174))
     return img.convert("RGB")
 
@@ -144,7 +144,7 @@ def about_side(scale, master):
     y0 = H * 0.60
     centered("AF.SCREEN", y0, font("ExtraBold", int(22 * scale)), (240, 242, 246))
     centered("RECORDER", y0 + 25 * scale, font("ExtraBold", int(22 * scale)), (240, 242, 246))
-    centered("AF.DVR - 1", y0 + 58 * scale, font("Bold", int(15 * scale)), RED_TOP)
+    centered("AF.DVR", y0 + 58 * scale, font("Bold", int(15 * scale)), RED_TOP)
     centered("Record · Edit · Explain", y0 + 86 * scale, font("Medium", int(10.5 * scale)), (152, 160, 174))
     # thin accent line at the right edge separates the picture from the text column
     d.rectangle((W - max(1, int(scale)), 0, W, H), fill=(51, 57, 71))

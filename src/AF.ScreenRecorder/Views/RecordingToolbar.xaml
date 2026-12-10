@@ -4,7 +4,7 @@
         xmlns:c="clr-namespace:AF.ScreenRecorder.Controls"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         ShowInTaskbar="True" Topmost="True" SizeToContent="WidthAndHeight" WindowStartupLocation="Manual"
-        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" Title="AF.DVR - 1 – Recording">
+        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" Title="AF.DVR – Recording">
     <Border Margin="12" Background="#F21A1D24" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="6">
         <Border.Effect>
             <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.55"/>

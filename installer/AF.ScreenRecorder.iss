@@ -1,16 +1,17 @@
 ﻿; =====================================================================
-;  AF.SCREENRECORDER  (AF.DVR - 1)  –  Inno Setup 7 script
+;  AF.SCREENRECORDER  (AF.DVR)  –  Inno Setup 7 script
 ;
 ;  Normally compiled automatically after a RELEASE build (see AF.ScreenRecorder.csproj,
 ;  target "CreateSetup"), which passes:
 ;     /DMyAppVersion=<Version>  /DAppBinDir=<bin\Release\...\win-x64>  /DFfmpegExe=<ffmpeg.exe>
+;     /DVCRedistExe=<vc_redist.x64.exe>
 ;  It can also be opened and compiled manually in the Inno Setup IDE (defaults below).
 ; =====================================================================
 
 #define MyAppName       "AF.SCREENRECORDER"
-#define MyAppShortName  "AF.DVR - 1"
+#define MyAppShortName  "AF.DVR"
 #define MyAppExeName    "AF.ScreenRecorder.exe"
-#define MyAppPublisher  "AF"
+#define MyAppPublisher  "Heiko Mueller, Softwareentwicklung"
 #define MyAppId         "{{8C2D3A4E-5B1F-4E7A-9D2C-AF0D1E2B3C47}"
 #define Root            AddBackslash(SourcePath) + ".."
 
@@ -24,12 +25,18 @@
   #define FfmpegExe Root + "\src\AF.ScreenRecorder\ffmpeg\ffmpeg.exe"
 #endif
 #define FfmpegLicense ExtractFilePath(FfmpegExe) + "FFmpeg-LICENSE.txt"
+#ifndef VCRedistExe
+  #define VCRedistExe Root + "\installer\Redist\vc_redist.x64.exe"
+#endif
 
 #if !FileExists(AppBinDir + "\" + MyAppExeName)
   #error "AF.ScreenRecorder.exe not found – build the Release configuration first."
 #endif
 #if !FileExists(FfmpegExe)
   #error "ffmpeg.exe not found – run tools\Get-FFmpeg.ps1 or copy ffmpeg.exe to src\AF.ScreenRecorder\ffmpeg."
+#endif
+#if !FileExists(VCRedistExe)
+  #error "vc_redist.x64.exe not found – run tools\Get-VCRedist.ps1 or copy it to installer\Redist."
 #endif
 
 [Setup]
@@ -38,7 +45,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} ({#MyAppShortName}) {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-AppCopyright=© {#MyAppPublisher}
+AppCopyright=© Heiko Mueller
 VersionInfoVersion={#MyAppVersion}
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} ({#MyAppShortName}) Setup
@@ -84,6 +91,8 @@ english.ProjectFileType=AF.DVR project
 german.ProjectFileType=AF.DVR-Projekt
 english.AppComment=Record the screen and edit the video
 german.AppComment=Bildschirm aufnehmen und Video bearbeiten
+english.VCRedistStatus=Installing the Microsoft Visual C++ runtime …
+german.VCRedistStatus=Microsoft Visual C++ Runtime wird installiert …
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -97,6 +106,9 @@ Source: "{#FfmpegExe}"; DestDir: "{app}"; Flags: ignoreversion
 #if FileExists(FfmpegLicense)
 Source: "{#FfmpegLicense}"; DestDir: "{app}"; Flags: ignoreversion
 #endif
+
+; Microsoft Visual C++ 2015–2022 runtime (x64) for ONNX Runtime – only unpacked when it has to be installed
+Source: "{#VCRedistExe}"; DestDir: "{tmp}"; DestName: "vc_redist.x64.exe"; Flags: deleteafterinstall; Check: VCRedistNeeded
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Comment: "{#MyAppShortName} – {cm:AppComment}"
@@ -112,4 +124,27 @@ Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}\SupportedTypes
 Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}\SupportedTypes"; ValueType: string; ValueName: ".afdvr"; ValueData: ""
 
 [Run]
+; Visual C++ runtime first (silent; in a "just for me" installation Windows asks for administrator rights)
+Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:VCRedistStatus}"; Flags: waituntilterminated; Check: VCRedistNeeded and IsAdminInstallMode
+Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /passive /norestart"; StatusMsg: "{cm:VCRedistStatus}"; Verb: "runas"; Flags: shellexec waituntilterminated; Check: VCRedistNeeded and not IsAdminInstallMode
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// The Microsoft Visual C++ 2015–2022 runtime (x64) is needed by ONNX Runtime.
+// Installed when missing or older than 14.40 (the version the current ONNX Runtime is built with).
+function VCRuntimeVersionOk(const RootKey: Integer): Boolean;
+var
+  Installed, Major, Minor: Cardinal;
+  Key: String;
+begin
+  Result := False;
+  Key := 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64';
+  if RegQueryDWordValue(RootKey, Key, 'Installed', Installed) and (Installed = 1) and
+     RegQueryDWordValue(RootKey, Key, 'Major', Major) and RegQueryDWordValue(RootKey, Key, 'Minor', Minor) then
+    Result := (Major > 14) or ((Major = 14) and (Minor >= 40));
+end;
+
+function VCRedistNeeded: Boolean;
+begin
+  Result := not (VCRuntimeVersionOk(HKLM32) or VCRuntimeVersionOk(HKLM64));
+end;
